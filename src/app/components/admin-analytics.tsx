@@ -53,7 +53,7 @@ interface CombinedAnalyticsData {
 }
 
 const YEARS = ["2027", "2026", "2025", "2024", "2023", "2022"];
-const SUBJECT_TYPES = ["major", "minor", "vec", "voc", "aec", "sec", "md"];
+const SUBJECT_TYPES = ["major", "minor", "vac", "voc", "aec", "sec", "md"];
 const EXAM_TYPES = ["internal", "external"];
 const SEMESTERS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
 
@@ -579,7 +579,7 @@ export default function AdminAnalytics() {
 
         <BreakdownCard
           title="Subject Type Breakdown"
-          subtitle="Distribution across included types (major, minor, vec, voc, aec, sec, md)"
+          subtitle="Distribution across included types (major, minor, vac, voc, aec, sec, md)"
           entries={subjectTypeEntries}
           metric={activeMetric}
           totalForMetric={currentTotal}

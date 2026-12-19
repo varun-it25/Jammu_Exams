@@ -14,6 +14,9 @@ const NAV_BY_ROLE: Record<"user" | "admin", NavItem[]> = {
   ],
   admin: [
     { label: "Admin Overview", href: "/admin" },
+    { label: "Manage Universities", href: "/admin/universities" },
+    { label: "Manage Colleges", href: "/admin/colleges" },
+    { label: "Manage Subjects", href: "/admin/subjects" },
     { label: "Manage PYQs", href: "/admin/pyqs" },
     { label: "Users", href: "/admin/users" },
     { label: "Settings", href: "/admin/settings" },
