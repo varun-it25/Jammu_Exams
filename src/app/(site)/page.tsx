@@ -103,7 +103,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-base font-medium text-ink shadow-soft transition-colors hover:bg-white/90 active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-base text-background font-medium shadow-soft transition-colors hover:bg-white/90 active:scale-[0.98]"
               >
                 About the archive
               </Link>
