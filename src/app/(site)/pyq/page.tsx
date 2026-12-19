@@ -1,16 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteFooter from "@/app/components/footer";
 import CollegesSkeleton from "@/app/components/skeletons/colleges-skeleton";
-import { useGetColleges } from "@/app/hooks/college.hook";
-import CollegeCard from "@/app/components/college-card";
+import CollegeCard, { type College } from "@/app/components/college-card";
 
 export default function CollegesPage() {
-  const { loading, data, error } = useGetColleges();
+  const [colleges, setColleges] = useState<College[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const colleges = data ?? [];
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadColleges() {
+      try {
+        const res = await fetch("/api/colleges", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          throw new Error("Failed to load colleges");
+        }
+
+        const data: unknown = await res.json();
+        if (!controller.signal.aborted) {
+          setColleges(Array.isArray(data) ? (data as College[]) : []);
+          setError("");
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof Error ? err.message : "Something went wrong"
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadColleges();
+    return () => controller.abort();
+  }, []);
 
   if (loading) {
     return (

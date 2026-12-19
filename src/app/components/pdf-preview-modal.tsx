@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Paper } from "@/app/types/paper.type";
+import type { Paper } from "@/app/components/paper-card";
 
 function CloseIcon({ className }: { className?: string }) {
   return (

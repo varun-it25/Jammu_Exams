@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { College } from "../types/college.type";
+
+export interface College {
+  _id: string;
+  code: string;
+  name: string;
+  nic_name: string;
+  img_url: string;
+  location: string;
+}
 
 interface CollegeCardProps {
   college: College;

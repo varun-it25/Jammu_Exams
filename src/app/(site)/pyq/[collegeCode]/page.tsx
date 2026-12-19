@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import SiteFooter from "@/app/components/footer";
-import PaperCard from "@/app/components/paper-card";
+import PaperCard, { type Paper } from "@/app/components/paper-card";
 import PdfPreviewModal from "@/app/components/pdf-preview-modal";
 import PapersSkeleton from "@/app/components/skeletons/papers-skeleton";
-import { useGetPapers } from "@/app/hooks/paper.hook";
-import type { Paper } from "@/app/types/paper.type";
 
 const EXAM_TYPES = ["internal", "external"];
 const SUBJECT_TYPES = ["VAC", "AEC", "SEC", "MD", "MAJOR", "MINOR"];
@@ -46,6 +44,10 @@ function PapersContent() {
   const [activePreviewIndex, setActivePreviewIndex] = useState<number | null>(
     null
   );
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Keep the search box in sync when the URL changes (browser back/forward,
   // tag removal, reset). Adjusting state during render is the recommended
@@ -55,18 +57,64 @@ function PapersContent() {
     setSubjectInput(appliedSubject);
   }
 
-  const { loading, data, error } = useGetPapers(params.collegeCode, {
-    subject: appliedSubject,
+  useEffect(() => {
+    const controller = new AbortController();
+    const code = encodeURIComponent(params.collegeCode || "");
+    const query = new URLSearchParams({ page: "1", size: "10" });
+
+    if (appliedSubject.trim()) query.set("subject", appliedSubject.trim());
+    if (examType && examType !== "ALL") query.set("examType", examType);
+    if (subjectType && subjectType !== "ALL") {
+      query.set("subjectType", subjectType);
+    }
+    if (year && year !== "ALL") query.set("year", year);
+    if (semester && semester !== "ALL") query.set("semester", semester);
+
+    async function loadPapers() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const res = await fetch(
+          `/api/papers/college/${code}?${query.toString()}`,
+          { cache: "no-store", signal: controller.signal }
+        );
+
+        if (!res.ok) {
+          throw new Error("Failed to load question papers");
+        }
+
+        const data: unknown = await res.json();
+        if (controller.signal.aborted) return;
+
+        if (Array.isArray(data)) {
+          const list = data as Paper[];
+          setPapers(list);
+          setTotalItems(list.length);
+        } else {
+          const payload = data as { papers?: Paper[]; total?: number } | null;
+          const list = payload?.papers ?? [];
+          setPapers(list);
+          setTotalItems(payload?.total ?? list.length);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadPapers();
+    return () => controller.abort();
+  }, [
+    params.collegeCode,
+    appliedSubject,
     examType,
     subjectType,
     year,
     semester,
-  });
-
-  const papers: Paper[] = Array.isArray(data) ? data : data?.papers ?? [];
-  const totalItems: number = Array.isArray(data)
-    ? papers.length
-    : data?.total ?? papers.length;
+  ]);
 
   const updateUrlParams = useCallback(
     (updates: QueryUpdates) => {
