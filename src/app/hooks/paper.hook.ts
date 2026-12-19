@@ -25,7 +25,7 @@ export function useGetPapers(
     subjectType = "ALL",
     year = "ALL",
     semester = "ALL",
-    endpoint = "/api/papers",
+    endpoint = "/api/papers/college",
   } = filters;
 
   const [state, setState] = useState<PapersApiState>(initialState);

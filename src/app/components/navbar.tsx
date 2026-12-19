@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const navLinks = [
@@ -12,9 +12,17 @@ const navLinks = [
 
 export default function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [hide, setHide] = useState(false);
+
+    useEffect(()=>{
+        const url = window.location.pathname.split("/")[1]
+        if (url === "admin" || url === "user"){
+            setHide(true)
+        }
+    },[])
 
     return (
-        <header className="w-full border-b bg-white dark:bg-zinc-950 dark:border-zinc-800">
+        <header className={`w-full ${hide && "hidden"} border-b bg-white dark:bg-zinc-950 dark:border-zinc-800`}>
             <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
                 <Link
                     href="/"

@@ -1,35 +1,31 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const rawSubjects = await db
+    const { searchParams } = new URL(req.url);
+    const colCode = searchParams.get("col_code")?.trim().toUpperCase();
+    const uniCode = searchParams.get("uni_code")?.trim().toUpperCase();
+    const degType = searchParams.get("deg_type")?.trim().toUpperCase();
+    const degName = searchParams.get("deg_name")?.trim().toUpperCase();
+
+    const filter: Record<string, string> = {};
+    if (colCode) filter.col_code = colCode;
+    if (uniCode) filter.uni_code = uniCode;
+    if (degType) filter.deg_type = degType;
+    if (degName) filter.deg_name = degName;
+
+    const subjects = await db
       .collection("subjects")
-      .find({})
+      .find(filter)
+      .sort({ createdAt: -1 })
       .toArray();
 
-    const subjects = rawSubjects.map((subject) => ({
-      _id: subject._id.toString(),
-      code: subject.code,
-      col_code: subject.col_code,
-      deg_type: subject.deg_type,
-      deg_name: subject.deg_name,
-      name: subject.name,
-      included : {
-        major: subject.included.major,
-        minor: subject.included.minor,
-        sec: subject.included.sec,
-        voc: subject.included.voc,
-        md: subject.included.md,
-        vac: subject.included.vac,
-      }
-    }));
-
-    return NextResponse.json(subjects, { status: 200 });
-  } catch (error) {
-    console.error("Failed to fetch subjects:", error);
+    return NextResponse.json({ subjects }, { status: 200 });
+  } catch (err: unknown) {
+    console.error("GET /api/subjects error:", err);
     return NextResponse.json(
-      { error: "Failed to fetch data from database" },
+      { error: "Failed to fetch subjects." },
       { status: 500 }
     );
   }
