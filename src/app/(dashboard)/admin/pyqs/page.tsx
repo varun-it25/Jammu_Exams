@@ -93,6 +93,19 @@ function extractList<T>(data: unknown, keys: string[]): T[] {
     return []
 }
 
+function getErrorMessage(data: unknown, fallback: string): string {
+    if (data && typeof data === 'object') {
+        const record = data as Record<string, unknown>
+        if (typeof record.error === 'string' && record.error) return record.error
+        if (typeof record.message === 'string' && record.message) return record.message
+    }
+    return fallback
+}
+
+function getErrorText(err: unknown, fallback: string): string {
+    return err instanceof Error && err.message ? err.message : fallback
+}
+
 const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
     const base = apiBaseUrl.replace(/\/+$/, '')
     const collegesUrl = `${base}/api/colleges`
@@ -179,23 +192,21 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 }
 
                 const res = await fetch(
-                    `${papersBaseUrl}/college/${encodeURIComponent(activeCode)}`,
+ `${papersBaseUrl}/college/${encodeURIComponent(activeCode)}`,
                     { cache: 'no-store' }
                 )
-                const data = await res.json().catch(() => null) as any
+                const data: unknown = await res.json().catch(() => null)
 
                 if (!res.ok) {
                     throw new Error(
-                        data?.error ||
-                            data?.message ||
-                            `Failed to load papers for ${activeCode}.`
+                        getErrorMessage(data, `Failed to load papers for ${activeCode}.`)
                     )
                 }
 
                 const list = extractList<PaperItem>(data, ['papers', 'data'])
                 setPapers(list)
-            } catch (err: any) {
-                setError(err?.message || 'Something went wrong while fetching papers.')
+            } catch (err: unknown) {
+                setError(getErrorText(err, 'Something went wrong while fetching papers.'))
             } finally {
                 setLoading(false)
             }
@@ -374,7 +385,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 paper.uni_code ||
                 matchedCol?.uni_code ||
                 universities[0]?.code ||
-                '',
+ '',
             sub_code: paper.sub_code || '',
             sub_name: paper.sub_name || subjectMap[paper.sub_code]?.name || '',
             semester: paper.semester || '1st',
@@ -462,16 +473,18 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            const data = await res.json().catch(() => null) as any
+            const data: unknown = await res.json().catch(() => null)
             if (!res.ok) {
                 throw new Error(
-                    data?.error ||
-                        data?.message ||
-                        (isEditing ? 'Failed to update paper.' : 'Failed to create paper.')
+                    getErrorMessage(
+                        data,
+                        isEditing ? 'Failed to update paper.' : 'Failed to create paper.'
+                    )
                 )
             }
 
-            const savedPaper: PaperItem = data?.paper || data
+            const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : null
+            const savedPaper = (record?.paper ?? data) as PaperItem
 
             if (isEditing && editing) {
                 const editingKey = getPaperKey(editing)
@@ -481,20 +494,20 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                     )
                 )
                 setSuccessMessage(
-                    `Paper "${savedPaper.code}" (${savedPaper.sub_name || savedPaper.sub_code}) updated.`
+ `Paper "${savedPaper.code}" (${savedPaper.sub_name || savedPaper.sub_code}) updated.`
                 )
             } else {
                 if (savedPaper.col_code === selectedCollege) {
                     setPapers((prev) => [savedPaper, ...prev])
                 }
                 setSuccessMessage(
-                    `Paper "${savedPaper.code}" (${savedPaper.sub_name || savedPaper.sub_code}) added.`
+ `Paper "${savedPaper.code}" (${savedPaper.sub_name || savedPaper.sub_code}) added.`
                 )
             }
 
             closeModal()
-        } catch (err: any) {
-            setFormError(err?.message || 'Could not save paper.')
+        } catch (err: unknown) {
+            setFormError(getErrorText(err, 'Could not save paper.'))
         } finally {
             setSubmitting(false)
         }
@@ -504,7 +517,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
         const key = getPaperKey(paper)
         if (!key) return
         const confirmed = window.confirm(
-            `Delete paper "${paper.code}" (${paper.sub_name || paper.sub_code})? This cannot be undone.`
+ `Delete paper "${paper.code}" (${paper.sub_name || paper.sub_code})? This cannot be undone.`
         )
         if (!confirmed) return
 
@@ -514,25 +527,24 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
 
         try {
             const res = await fetch(
-                `${papersBaseUrl}/${encodeURIComponent(key)}`,
+ `${papersBaseUrl}/${encodeURIComponent(key)}`,
                 { method: 'DELETE' }
             )
-            const data = await res.json().catch(() => null) as any
+            const data: unknown = await res.json().catch(() => null)
             if (!res.ok) {
-                throw new Error(data?.error || data?.message || 'Failed to delete paper.')
+                throw new Error(getErrorMessage(data, 'Failed to delete paper.'))
             }
 
             setPapers((prev) => prev.filter((item) => getPaperKey(item) !== key))
             setSuccessMessage(`Paper "${paper.code}" deleted.`)
-        } catch (err: any) {
-            setError(err?.message || 'Could not delete paper.')
+        } catch (err: unknown) {
+            setError(getErrorText(err, 'Could not delete paper.'))
         } finally {
             setDeletingKey('')
         }
     }
 
-    const inputClass =
-        'w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10'
+    const inputClass = 'ja-input'
 
     const activeCollege = collegeMap[selectedCollege]
     const activeUniversity = activeCollege?.uni_code
@@ -540,31 +552,32 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
         : undefined
 
     return (
-        <div className="min-h-screen flex-1 overflow-y-auto bg-zinc-50 text-zinc-900">
-            <div className="max-w-7xl mx-auto p-6 sm:p-8">
+        <div className="w-full">
+            <div className="mx-auto max-w-7xl">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+                        <p className="ja-eyebrow">Administration</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">
                             Question Papers
                         </h1>
-                        <p className="text-sm text-zinc-500 mt-1">
+                        <p className="text-sm text-ink-muted mt-1">
                             {papers.length} {papers.length === 1 ? 'paper' : 'papers'} in{' '}
-                            <span className="font-medium text-zinc-700">
+                            <span className="font-medium text-ink-secondary">
                                 {activeCollege?.nic_name || activeCollege?.name || selectedCollege || '—'}
                             </span>
                             {selectedCollege && (
-                                <span className="font-mono text-xs text-zinc-400 ml-1">
+                                <span className="font-mono text-xs text-ink-faint ml-1">
                                     ({selectedCollege})
                                 </span>
                             )}
                             {activeUniversity && (
-                                <span className="text-zinc-400">
+                                <span className="text-ink-faint">
                                     {' '}· {activeUniversity.nic_name || activeUniversity.name}
                                 </span>
                             )}
                             {hasActiveFilters && (
-                                <span className="ml-1.5 text-zinc-700 font-medium">
+                                <span className="ml-1.5 text-ink-secondary font-medium">
                                     · Showing {filteredPapers.length}
                                 </span>
                             )}
@@ -576,14 +589,14 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             type="button"
                             onClick={() => void fetchPapersByCollege()}
                             disabled={loading}
-                            className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 shadow-xs transition hover:bg-zinc-100 disabled:opacity-50 cursor-pointer"
+                            className="ja-btn-secondary"
                         >
                             {loading ? 'Refreshing...' : 'Refresh'}
                         </button>
                         <button
                             type="button"
                             onClick={openCreateModal}
-                            className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-zinc-900 text-sm font-medium text-white shadow-xs transition hover:bg-zinc-800 cursor-pointer"
+                            className="ja-btn-primary"
                         >
                             + Add Paper
                         </button>
@@ -592,12 +605,12 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
 
                 {/* Feedback Banners */}
                 {successMessage && (
-                    <div className="mb-4 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm flex items-center justify-between gap-4">
+                    <div className="ja-banner-success mb-4">
                         <span>{successMessage}</span>
                         <button
                             type="button"
                             onClick={() => setSuccessMessage('')}
-                            className="text-xs font-medium text-emerald-700 hover:text-emerald-900 underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-ink-muted hover:text-ink underline shrink-0 cursor-pointer"
                         >
                             Dismiss
                         </button>
@@ -605,12 +618,12 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 )}
 
                 {error && (
-                    <div className="mb-4 px-4 py-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-sm flex items-center justify-between gap-4">
+                    <div className="ja-banner-danger mb-4">
                         <span>{error}</span>
                         <button
                             type="button"
                             onClick={() => void fetchPapersByCollege()}
-                            className="text-xs font-medium text-rose-700 hover:text-rose-900 underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-danger hover:underline shrink-0 cursor-pointer"
                         >
                             Retry
                         </button>
@@ -618,7 +631,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 )}
 
                 {/* College Selector & Filters Toolbar */}
-                <div className="bg-white border border-zinc-200 rounded-xl p-4 shadow-xs mb-6">
+                <div className="ja-card mb-6 p-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                         {colleges.length > 0 ? (
                             <select
@@ -695,7 +708,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 <select
                                     value={selectedYear}
                                     onChange={(e) => setSelectedYear(e.target.value)}
-                                    className="px-3 py-2.5 rounded-lg border border-zinc-300 bg-white text-sm text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10"
+                                    className="ja-input w-auto"
                                 >
                                     <option value="">Year</option>
                                     {availableYears.map((yr) => (
@@ -709,11 +722,11 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                     </div>
 
                     {hasActiveFilters && (
-                        <div className="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-end">
+                        <div className="mt-3 pt-3 border-t border-hairline flex items-center justify-end">
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-xs font-medium text-zinc-600 hover:text-zinc-900 underline cursor-pointer"
+                                className="text-xs font-medium text-ink-muted hover:text-ink underline cursor-pointer"
                             >
                                 Clear all filters
                             </button>
@@ -727,26 +740,26 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                         {Array.from({ length: 6 }).map((_, idx) => (
                             <div
                                 key={idx}
-                                className="h-48 rounded-xl border border-zinc-200 bg-white animate-pulse p-5 flex flex-col justify-between"
+                                className="ja-card h-48 animate-pulse p-5 flex flex-col justify-between"
                             >
                                 <div className="space-y-3">
                                     <div className="flex justify-between">
-                                        <div className="h-5 w-20 bg-zinc-200 rounded" />
-                                        <div className="h-5 w-24 bg-zinc-200 rounded" />
+                                        <div className="h-5 w-20 bg-hairline/70 rounded" />
+                                        <div className="h-5 w-24 bg-hairline/70 rounded" />
                                     </div>
-                                    <div className="h-5 w-3/4 bg-zinc-200 rounded" />
-                                    <div className="h-4 w-1/2 bg-zinc-100 rounded" />
+                                    <div className="h-5 w-3/4 bg-hairline/70 rounded" />
+                                    <div className="h-4 w-1/2 bg-hairline/40 rounded" />
                                 </div>
-                                <div className="h-7 w-full bg-zinc-100 rounded" />
+                                <div className="h-7 w-full bg-hairline/40 rounded" />
                             </div>
                         ))}
                     </div>
                 ) : filteredPapers.length === 0 ? (
-                    <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center shadow-xs">
-                        <p className="text-base font-semibold text-zinc-900 mb-1">
+                    <div className="ja-card p-12 text-center">
+                        <p className="text-base font-semibold text-ink mb-1">
                             No papers found
                         </p>
-                        <p className="text-sm text-zinc-500 mb-5">
+                        <p className="text-sm text-ink-muted mb-5">
                             {papers.length === 0
                                 ? 'No papers available for this college yet.'
                                 : 'Try adjusting your search or filter selections.'}
@@ -755,7 +768,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="px-4 py-2 rounded-lg text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
+                                className="ja-btn-primary"
                             >
                                 + Add Paper
                             </button>
@@ -763,7 +776,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="px-4 py-2 rounded-lg text-sm font-medium border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                                className="ja-btn-secondary"
                             >
                                 Reset filters
                             </button>
@@ -783,27 +796,27 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             return (
                                 <div
                                     key={key}
-                                    className="group rounded-xl border border-zinc-200 bg-white p-5 flex flex-col justify-between gap-4 shadow-xs transition hover:border-zinc-300 hover:shadow-sm"
+                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-ink-faint/40 hover:shadow-elevated"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2 mb-3">
-                                            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200">
+                                            <span className="ja-badge-mono">
                                                 {paper.code}
                                             </span>
-                                            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                                            <span className="ja-badge">
                                                 {paper.semester} Sem · {paper.acd_year}
                                             </span>
                                         </div>
 
-                                        <h2 className="font-semibold text-base text-zinc-900 leading-snug">
+                                        <h2 className="font-semibold text-base text-ink leading-snug">
                                             {subjectTitle}
                                         </h2>
-                                        <p className="text-xs font-mono text-zinc-500 mt-1 truncate">
+                                        <p className="text-xs font-mono text-ink-muted mt-1 truncate">
                                             {paper.sub_code} · {college?.nic_name || paper.col_code}
                                             {university ? ` · ${university.nic_name || university.code}` : effectiveUniCode ? ` · ${effectiveUniCode}` : ''}
                                         </p>
 
-                                        <div className="flex items-center gap-3 text-xs text-zinc-500 mt-2.5">
+                                        <div className="flex items-center gap-3 text-xs text-ink-muted mt-2.5">
                                             <span>Views: {paper.views ?? 0}</span>
                                             <span>Downloads: {paper.downloads ?? 0}</span>
                                             {paper.file_url && (
@@ -811,7 +824,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                                     href={paper.file_url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="font-medium text-indigo-600 hover:text-indigo-800 underline"
+                                                    className="font-medium text-primary hover:text-primary-active underline"
                                                 >
                                                     PDF
                                                 </a>
@@ -819,15 +832,15 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                         </div>
                                     </div>
 
-                                    <div className="border-t border-zinc-100 pt-3.5 flex items-center justify-between gap-3">
+                                    <div className="border-t border-hairline pt-3.5 flex items-center justify-between gap-3">
                                         <div className="flex flex-wrap gap-1.5 min-w-0">
                                             {paper.included && (
-                                                <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700">
+                                                <span className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-muted">
                                                     {paper.included}
                                                 </span>
                                             )}
                                             {paper.exam_type && (
-                                                <span className="text-[11px] font-medium uppercase px-2 py-0.5 rounded-md border border-zinc-200 text-zinc-600">
+                                                <span className="text-[11px] font-medium uppercase px-2 py-0.5 rounded-md border border-hairline text-ink-muted">
                                                     {paper.exam_type}
                                                 </span>
                                             )}
@@ -837,7 +850,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                             <button
                                                 type="button"
                                                 onClick={() => openEditModal(paper)}
-                                                className="px-2.5 py-1 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 cursor-pointer"
+                                                className="ja-btn-utility"
                                             >
                                                 Edit
                                             </button>
@@ -845,7 +858,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                                 type="button"
                                                 onClick={() => void handleDeletePaper(paper)}
                                                 disabled={isDeleting}
-                                                className="px-2.5 py-1 rounded-md border border-rose-200 bg-white text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                                                className="ja-btn-danger"
                                             >
                                                 {isDeleting ? 'Deleting...' : 'Delete'}
                                             </button>
@@ -861,15 +874,15 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
             {/* Create / Edit Paper Modal */}
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
                     onClick={closeModal}
                 >
                     <div
-                        className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+                        className="ja-modal max-w-lg"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100">
-                            <h2 className="text-lg font-bold text-zinc-900">
+                        <div className="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
+                            <h2 className="text-lg font-bold text-ink">
                                 {editingPaper
                                     ? `Edit Paper (${editingPaper.code})`
                                     : 'Add New Paper'}
@@ -878,14 +891,14 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 type="button"
                                 onClick={closeModal}
                                 aria-label="Close modal"
-                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer"
+                                className="ja-icon-btn"
                             >
                                 ✕
                             </button>
                         </div>
 
                         {formError && (
-                            <div className="mb-4 px-3.5 py-2.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+                            <div role="alert" className="ja-banner-danger mb-4">
                                 {formError}
                             </div>
                         )}
@@ -893,7 +906,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                         <form onSubmit={handleSubmitPaper} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         University
                                     </label>
                                     {universities.length > 0 ? (
@@ -923,7 +936,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         College *
                                     </label>
                                     {collegesForModal.length > 0 ? (
@@ -959,7 +972,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Subject Code *
                                     </label>
                                     {subjectsForModal.length > 0 ? (
@@ -993,7 +1006,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Subject Name *
                                     </label>
                                     <input
@@ -1010,7 +1023,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Semester *
                                     </label>
                                     <select
@@ -1029,7 +1042,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Included *
                                     </label>
                                     <select
@@ -1048,7 +1061,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Exam Type *
                                     </label>
                                     <select
@@ -1069,7 +1082,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Academic Year *
                                     </label>
                                     <input
@@ -1084,7 +1097,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Paper Code (Optional)
                                     </label>
                                     <input
@@ -1099,7 +1112,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                <label className="ja-label">
                                     File URL (PDF) *
                                 </label>
                                 <input
@@ -1114,7 +1127,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                <label className="ja-label">
                                     Preview URL (Optional)
                                 </label>
                                 <input
@@ -1127,18 +1140,18 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                 />
                             </div>
 
-                            <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
+                            <div className="flex justify-end gap-2 pt-4 border-t border-hairline">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer"
+                                    className="ja-btn-secondary"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="px-4 py-2 rounded-lg bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 transition cursor-pointer"
+                                    className="ja-btn-primary"
                                 >
                                     {submitting
                                         ? 'Saving...'

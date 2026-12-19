@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 function buildUserFilter(rawId: string): Record<string, unknown> {
   const decoded = decodeURIComponent(rawId).trim();
@@ -16,6 +17,11 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ userId: string }> }
 ) {
+  await connection();
+
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
+
   try {
     const { userId } = await context.params;
     if (!userId?.trim()) {

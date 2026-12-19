@@ -33,25 +33,11 @@ interface ProfileFormState {
   image_url: string;
 }
 
-interface PlatformConfigState {
-  defaultUniCode: string;
-  defaultCollegeCode: string;
-  defaultAcademicYear: string;
-  maintenanceMode: boolean;
-}
-
 const EMPTY_PROFILE_FORM: ProfileFormState = {
   name: "",
   email: "",
   role: "admin",
   image_url: "",
-};
-
-const DEFAULT_PLATFORM_CONFIG: PlatformConfigState = {
-  defaultUniCode: "UNI001",
-  defaultCollegeCode: "COL001",
-  defaultAcademicYear: "2026",
-  maintenanceMode: false,
 };
 
 function parseUserFromResponse(data: unknown): AdminUserProfile | null {
@@ -69,6 +55,10 @@ function parseUserFromResponse(data: unknown): AdminUserProfile | null {
   return null;
 }
 
+function getInitials(name: string, email: string): string {
+  return (name || email || "AD").trim().slice(0, 2).toUpperCase() || "AD";
+}
+
 export default function AdminSettingsClient({
   apiBaseUrl,
   cloudName,
@@ -81,13 +71,9 @@ export default function AdminSettingsClient({
   const [profile, setProfile] = useState<AdminUserProfile | null>(null);
   const [profileForm, setProfileForm] =
     useState<ProfileFormState>(EMPTY_PROFILE_FORM);
-  const [platformConfig, setPlatformConfig] = useState<PlatformConfigState>(
-    DEFAULT_PLATFORM_CONFIG
-  );
 
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [savingConfig, setSavingConfig] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -95,8 +81,6 @@ export default function AdminSettingsClient({
 
   const loadSettings = useCallback(
     async (signal?: AbortSignal) => {
-      setLoading(true);
-      setError(null);
       try {
         const query = new URLSearchParams();
         if (userId) query.set("id", userId);
@@ -122,6 +106,7 @@ export default function AdminSettingsClient({
           throw new Error(message);
         }
 
+        setError(null);
         const loadedUser = parseUserFromResponse(data);
         if (loadedUser) {
           setProfile(loadedUser);
@@ -138,7 +123,7 @@ export default function AdminSettingsClient({
           err instanceof Error ? err.message : "Could not load settings."
         );
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [cleanBaseUrl, userId, userEmail]
@@ -146,8 +131,17 @@ export default function AdminSettingsClient({
 
   useEffect(() => {
     const controller = new AbortController();
-    void loadSettings(controller.signal);
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void loadSettings(controller.signal);
+    });
     return () => controller.abort();
+  }, [loadSettings]);
+
+  const refreshSettings = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    void loadSettings();
   }, [loadSettings]);
 
   async function handleProfileSubmit(e: React.FormEvent) {
@@ -226,145 +220,141 @@ export default function AdminSettingsClient({
     }
   }
 
-  async function handlePlatformSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-    setSavingConfig(true);
-    try {
-      const res = await fetch(`${cleanBaseUrl}/api/settings`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          default_uni_code: platformConfig.defaultUniCode.trim().toUpperCase(),
-          default_col_code: platformConfig.defaultCollegeCode
-            .trim()
-            .toUpperCase(),
-          default_acd_year: Number(platformConfig.defaultAcademicYear) || 2026,
-          maintenance_mode: platformConfig.maintenanceMode,
-        }),
-      });
-
-      const data: unknown = await res.json().catch(() => null);
-      if (!res.ok) {
-        const message =
-          data && typeof data === "object" && "error" in data
-            ? String((data as { error?: string }).error)
-            : data && typeof data === "object" && "message" in data
-            ? String((data as { message?: string }).message)
-            : "Failed to save dashboard defaults.";
-        throw new Error(message);
-      }
-
-      setSuccess("Dashboard defaults saved.");
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not save dashboard defaults."
-      );
-    } finally {
-      setSavingConfig(false);
-    }
-  }
+  const avatarInitials = getInitials(profileForm.name, profileForm.email);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-6 md:p-10">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Manage admin account details, avatar image, and default academic codes.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void loadSettings()}
-            disabled={loading}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
-          >
-            {loading ? "Loading..." : "Refresh"}
-          </button>
+    <div className="mx-auto max-w-3xl space-y-6">
+      {/* Header */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="ja-eyebrow">Administration</p>
+          <h1 className="ja-page-title mt-1.5">Settings</h1>
+          <p className="mt-2 text-sm leading-6 text-ink-secondary">
+            Manage admin account details and avatar image.
+          </p>
         </div>
 
-        {/* Feedback Banners */}
-        {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <span>{success}</span>
-            <button
-              type="button"
-              onClick={() => setSuccess(null)}
-              className="text-xs font-medium underline ml-4 cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {/* Admin Account Card */}
-        <form
-          onSubmit={handleProfileSubmit}
-          className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 space-y-5"
+        <button
+          type="button"
+          onClick={refreshSettings}
+          disabled={loading}
+          className="ja-btn-secondary self-start sm:self-auto"
         >
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
-            <div className="flex items-center gap-3.5">
-              {profileForm.image_url ? (
+          <svg
+            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"
+            />
+          </svg>
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
+      </header>
+
+      {/* Feedback Banners */}
+      {error && (
+        <div role="alert" className="ja-banner-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="shrink-0 cursor-pointer text-xs font-medium text-danger underline-offset-2 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {success && (
+        <div className="ja-banner-success">
+          <span>{success}</span>
+          <button
+            type="button"
+            onClick={() => setSuccess(null)}
+            className="shrink-0 cursor-pointer text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Admin Account Card */}
+      <form onSubmit={handleProfileSubmit} className="ja-card overflow-hidden">
+        <div className="flex flex-col gap-4 border-b border-hairline p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-sm font-semibold text-ink-secondary">
+              <span aria-hidden="true">{avatarInitials}</span>
+              {profileForm.image_url && (
                 <img
                   src={profileForm.image_url}
                   alt={profileForm.name || "Admin avatar"}
-                  className="h-12 w-12 rounded-full object-cover border border-slate-200 shrink-0"
+                  className="absolute inset-0 h-full w-full object-cover"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                    (e.currentTarget as HTMLImageElement).style.display =
+                      "none";
                   }}
                 />
-              ) : (
-                <div className="h-12 w-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-semibold uppercase text-slate-700 shrink-0">
-                  {(profileForm.name || profileForm.email || "AD")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
               )}
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  Admin Account
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {profile?._id
-                    ? `ID: ${String(profile._id)}`
-                    : "User profile settings"}
-                  {profile?.emailVerified !== undefined
-                    ? ` · ${profile.emailVerified ? "Email Verified" : "Email Unverified"}`
-                    : ""}
-                </p>
-              </div>
-            </div>
-
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-              {profileForm.role || "admin"}
             </span>
+
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold tracking-[-0.015rem] text-ink">
+                Admin Account
+              </h2>
+              <p className="truncate text-xs text-ink-muted">
+                {profileForm.email || profile?._id
+                  ? [
+                      profileForm.email,
+                      profile?._id ? `ID: ${String(profile._id)}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "User profile settings"}
+              </p>
+            </div>
           </div>
 
-          {loading ? (
-            <div className="py-8 text-center text-sm text-slate-500">
-              Loading account details...
+          <span className="ja-badge w-fit shrink-0 capitalize">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-primary"
+            />
+            {profileForm.role || "admin"}
+          </span>
+        </div>
+
+        <div className="p-6">
+          {loading && !profile ? (
+            <div className="space-y-5" aria-busy="true" aria-label="Loading account settings">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="space-y-2">
+                    <div className="ja-skeleton h-3 w-16" />
+                    <div className="ja-skeleton h-9 w-full" />
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-2">
+                <div className="ja-skeleton h-3 w-24" />
+                <div className="ja-skeleton h-20 w-full" />
+              </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label htmlFor="settings-name" className="ja-label">
                     Name *
                   </label>
                   <input
+                    id="settings-name"
                     type="text"
                     required
                     value={profileForm.name}
@@ -372,15 +362,16 @@ export default function AdminSettingsClient({
                       setProfileForm({ ...profileForm, name: e.target.value })
                     }
                     placeholder="varun"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label htmlFor="settings-email" className="ja-label">
                     Email *
                   </label>
                   <input
+                    id="settings-email"
                     type="email"
                     required
                     value={profileForm.email}
@@ -388,20 +379,21 @@ export default function AdminSettingsClient({
                       setProfileForm({ ...profileForm, email: e.target.value })
                     }
                     placeholder="varun@email.com"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label htmlFor="settings-role" className="ja-label">
                     Role
                   </label>
                   <select
+                    id="settings-role"
                     value={profileForm.role}
                     onChange={(e) =>
                       setProfileForm({ ...profileForm, role: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   >
                     <option value="admin">admin</option>
                     <option value="user">user</option>
@@ -422,19 +414,25 @@ export default function AdminSettingsClient({
               />
             </div>
           )}
+        </div>
 
-          <div className="flex justify-end pt-3 border-t border-slate-200">
-            <button
-              type="submit"
-              disabled={savingProfile || loading}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-50"
-            >
-              {savingProfile ? "Saving..." : "Save Profile"}
-            </button>
-          </div>
-        </form>
-
-      </div>
+        <div className="flex flex-col gap-2 border-t border-hairline bg-canvas-soft/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-ink-faint">
+            {profile?.emailVerified !== undefined
+              ? profile.emailVerified
+                ? "Email verified"
+                : "Email unverified"
+              : "Changes apply to your admin account."}
+          </p>
+          <button
+            type="submit"
+            disabled={savingProfile || loading}
+            className="ja-btn-primary self-start sm:self-auto"
+          >
+            {savingProfile ? "Saving..." : "Save Profile"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

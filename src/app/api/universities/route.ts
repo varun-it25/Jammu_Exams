@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { db } from "@/lib/db";
 
 interface LocationDoc {
@@ -22,6 +22,8 @@ function formatLocation(location: unknown): string {
 }
 
 export async function GET() {
+  await connection();
+
   try {
     const rawUniversities = await db
       .collection("universities")

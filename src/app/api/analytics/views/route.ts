@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 interface GenericDoc {
   [key: string]: unknown;
@@ -44,7 +45,14 @@ async function getCollectionSafe(
 }
 
 export async function GET() {
+  // Admin analytics are request-time only: they read the session cookie and
+  // query MongoDB, so never attempt to prerender them at build time.
+  await connection();
+
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const [papers, uniDocs, collegeDocs, subjectDocs] = await Promise.all([
       db.collection<GenericDoc>("papers").find({}).toArray(),
       getCollectionSafe("universites", "universities"),
@@ -63,7 +71,7 @@ export async function GET() {
       years.map((yr) => [yr, 0])
     );
 
-    const subjectTypeKeys = ["major", "minor", "vec", "voc", "aec", "sec", "md"];
+    const subjectTypeKeys = ["major", "minor", "vac", "voc", "aec", "sec", "md"];
     const subjectTypesMap: Record<string, number> = Object.fromEntries(
       subjectTypeKeys.map((k) => [k, 0])
     );

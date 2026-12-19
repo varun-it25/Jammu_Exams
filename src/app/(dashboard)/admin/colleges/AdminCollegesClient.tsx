@@ -148,7 +148,6 @@ export default function AdminCollegesClient({
 
   const fetchUniversities = useCallback(
     async (signal?: AbortSignal) => {
-      setLoadingUniversities(true);
       try {
         const res = await fetch(universitiesApiUrl, {
           cache: "no-store",
@@ -181,8 +180,6 @@ export default function AdminCollegesClient({
 
   const fetchColleges = useCallback(
     async (signal?: AbortSignal) => {
-      setLoading(true);
-      setFetchError(null);
       try {
         const res = await fetch(collegesApiUrl, {
           cache: "no-store",
@@ -213,12 +210,28 @@ export default function AdminCollegesClient({
 
   useEffect(() => {
     const controller = new AbortController();
-    void Promise.all([
-      fetchColleges(controller.signal),
-      fetchUniversities(controller.signal),
-    ]);
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void Promise.all([
+        fetchColleges(controller.signal),
+        fetchUniversities(controller.signal),
+      ]);
+    });
     return () => controller.abort();
   }, [fetchColleges, fetchUniversities]);
+
+  const refreshAll = useCallback(() => {
+    setLoading(true);
+    setLoadingUniversities(true);
+    setFetchError(null);
+    void Promise.all([fetchColleges(), fetchUniversities()]);
+  }, [fetchColleges, fetchUniversities]);
+
+  const retryColleges = useCallback(() => {
+    setLoading(true);
+    setFetchError(null);
+    void fetchColleges();
+  }, [fetchColleges]);
 
   const filteredColleges = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -292,7 +305,7 @@ export default function AdminCollegesClient({
 
     if (!uni_code || !name || !nic_name || !area || !district) {
       setError(
-        "University Code, Name, Short Name, Area, and District are required."
+ "University Code, Name, Short Name, Area, and District are required."
       );
       return;
     }
@@ -449,13 +462,14 @@ export default function AdminCollegesClient({
     !form.uni_code || universityMap.has(form.uni_code.toUpperCase());
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-6 md:p-10">
+    <div className="w-full">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Colleges</h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="ja-eyebrow">Administration</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">Colleges</h1>
+            <p className="mt-1 text-sm text-ink-muted">
               Manage affiliated colleges, university codes, logos, and campus
               locations.
             </p>
@@ -463,18 +477,16 @@ export default function AdminCollegesClient({
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => {
-                void Promise.all([fetchColleges(), fetchUniversities()]);
-              }}
+              onClick={refreshAll}
               disabled={loading || loadingUniversities}
-              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
+              className="ja-btn-secondary"
             >
               {loading ? "Loading..." : "Refresh"}
             </button>
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition cursor-pointer"
+              className="ja-btn-primary"
             >
               + Add College
             </button>
@@ -483,12 +495,12 @@ export default function AdminCollegesClient({
 
         {/* Fetch Error Banner */}
         {fetchError && (
-          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="ja-banner-danger">
             <span>{fetchError}</span>
             <button
               type="button"
-              onClick={() => void fetchColleges()}
-              className="font-medium underline ml-4 cursor-pointer"
+              onClick={retryColleges}
+              className="shrink-0 cursor-pointer text-xs font-medium text-danger underline-offset-2 hover:underline"
             >
               Retry
             </button>
@@ -496,21 +508,21 @@ export default function AdminCollegesClient({
         )}
 
         {/* Search & Stats */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <div className="ja-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, code, uni code, university name, or location..."
-            className="w-full sm:max-w-md rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            className="ja-input sm:max-w-md"
           />
-          <div className="text-sm text-slate-500">
+          <div className="text-sm text-ink-muted">
             Showing{" "}
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-ink-secondary">
               {filteredColleges.length}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-ink-secondary">
               {colleges.length}
             </span>{" "}
             colleges
@@ -518,11 +530,11 @@ export default function AdminCollegesClient({
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="ja-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
                   <th className="py-3.5 px-4">College</th>
                   <th className="py-3.5 px-4">Code</th>
                   <th className="py-3.5 px-4">University</th>
@@ -531,23 +543,28 @@ export default function AdminCollegesClient({
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-hairline text-sm">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      className="py-12 px-4 text-center text-slate-500"
-                    >
-                      Loading colleges from {collegesApiUrl}...
+                    <td colSpan={6} className="px-4 py-14 text-center">
+                      <div className="mx-auto flex max-w-xs flex-col items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="h-6 w-6 animate-spin rounded-full border-2 border-hairline border-t-primary"
+                        />
+                        <p className="text-sm text-ink-muted">Loading colleges…</p>
+                      </div>
                     </td>
                   </tr>
                 ) : filteredColleges.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      className="py-12 px-4 text-center text-slate-500"
-                    >
-                      No colleges found.
+                    <td colSpan={6} className="px-4 py-14 text-center">
+                      <p className="text-sm font-semibold text-ink">No colleges found</p>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        {search.trim()
+                          ? `Nothing matches “${search.trim()}”. Try a different search.`
+                          : "Add your first college to start organising papers."}
+                      </p>
                     </td>
                   </tr>
                 ) : (
@@ -558,14 +575,14 @@ export default function AdminCollegesClient({
                     return (
                       <tr
                         key={college._id}
-                        className="hover:bg-slate-50/70 transition"
+                        className="hover:bg-canvas-soft/70 transition"
                       >
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
                             <img
                               src={college.img_url || "/placeholder-uni.png"}
                               alt={college.name}
-                              className="h-11 w-11 rounded-lg object-contain bg-white border border-slate-200 p-1 shrink-0"
+                              className="h-11 w-11 rounded-lg object-contain bg-surface border border-hairline p-1 shrink-0"
                               onError={(e) => {
                                 (
                                   e.currentTarget as HTMLImageElement
@@ -573,50 +590,50 @@ export default function AdminCollegesClient({
                               }}
                             />
                             <div>
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-ink">
                                 {college.name}
                               </div>
-                              <div className="text-xs text-slate-400 font-mono">
+                              <div className="text-xs text-ink-faint font-mono">
                                 {college._id}
                               </div>
                             </div>
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-mono font-medium text-slate-800">
+                          <span className="ja-badge-mono">
                             {college.code}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-mono font-medium text-emerald-700">
+                          <div className="ja-badge-mono">
                             <span>{college.uni_code}</span>
                           </div>
                           {matchedUni?.name && (
-                            <div className="text-xs text-slate-500 mt-0.5">
+                            <div className="text-xs text-ink-muted mt-0.5">
                               {matchedUni.name}
                             </div>
                           )}
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+                          <span className="ja-badge">
                             {college.nic_name}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600">
+                        <td className="py-3.5 px-4 text-ink-muted">
                           {college.location}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => openEditModal(college)}
-                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition mr-2 cursor-pointer"
+                            className="ja-btn-utility mr-2"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(college)}
-                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 transition cursor-pointer"
+                            className="ja-btn-danger"
                           >
                             Delete
                           </button>
@@ -633,9 +650,9 @@ export default function AdminCollegesClient({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+          <div className="ja-modal max-w-lg">
+            <div className="flex items-center justify-between pb-4 border-b border-hairline">
               <h2 className="text-lg font-semibold">
                 {editingId ? "Edit College" : "Add College"}
               </h2>
@@ -643,7 +660,8 @@ export default function AdminCollegesClient({
                 type="button"
                 onClick={closeModal}
                 disabled={submitting}
-                className="text-slate-400 hover:text-slate-600 text-xl leading-none cursor-pointer disabled:opacity-50"
+                aria-label="Close modal"
+                className="ja-icon-btn text-lg leading-none"
               >
                 ×
               </button>
@@ -651,14 +669,14 @@ export default function AdminCollegesClient({
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               {error && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700">
+                <div role="alert" className="ja-banner-danger mb-4">
                   {error}
                 </div>
               )}
 
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                <label className="ja-label">
                   University (uni_code) *
                 </label>
                 <select
@@ -668,7 +686,7 @@ export default function AdminCollegesClient({
                   onChange={(e) =>
                     setForm({ ...form, uni_code: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 disabled:bg-slate-100"
+                  className="ja-input disabled:bg-canvas-soft disabled:opacity-70"
                 >
                   <option value="">
                     {loadingUniversities
@@ -688,7 +706,7 @@ export default function AdminCollegesClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                <label className="ja-label">
                   College Name *
                 </label>
                 <input
@@ -697,14 +715,14 @@ export default function AdminCollegesClient({
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Government College for Women"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="ja-input"
                 />
               </div>
               
               <div className="grid grid-cols-1 gap-4">
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     Short Name *
                   </label>
                   <input
@@ -715,14 +733,14 @@ export default function AdminCollegesClient({
                       setForm({ ...form, nic_name: e.target.value })
                     }
                     placeholder="GCW Prade"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     Area *
                   </label>
                   <input
@@ -731,12 +749,12 @@ export default function AdminCollegesClient({
                     value={form.area}
                     onChange={(e) => setForm({ ...form, area: e.target.value })}
                     placeholder="Prade"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     District *
                   </label>
                   <input
@@ -747,14 +765,14 @@ export default function AdminCollegesClient({
                       setForm({ ...form, district: e.target.value })
                     }
                     placeholder="Jammu"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     State
                   </label>
                   <input
@@ -764,12 +782,12 @@ export default function AdminCollegesClient({
                       setForm({ ...form, state: e.target.value })
                     }
                     placeholder="Jammu and Kashmir"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     Latitude
                   </label>
                   <input
@@ -777,12 +795,12 @@ export default function AdminCollegesClient({
                     value={form.lat}
                     onChange={(e) => setForm({ ...form, lat: e.target.value })}
                     placeholder="32.7377"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                  <label className="ja-label">
                     Longitude
                   </label>
                   <input
@@ -790,7 +808,7 @@ export default function AdminCollegesClient({
                     value={form.long}
                     onChange={(e) => setForm({ ...form, long: e.target.value })}
                     placeholder="74.8656"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="ja-input"
                   />
                 </div>
               </div>
@@ -805,19 +823,19 @@ export default function AdminCollegesClient({
                 uploadPreset={uploadPreset}
               />
 
-              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+              <div className="flex justify-end gap-2 pt-4 border-t border-hairline">
                 <button
                   type="button"
                   onClick={closeModal}
                   disabled={submitting}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
+                  className="ja-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-50"
+                  className="ja-btn-primary"
                 >
                   {submitting
                     ? "Saving..."
@@ -833,14 +851,14 @@ export default function AdminCollegesClient({
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200 space-y-4">
-            <h2 className="text-lg font-semibold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+          <div className="ja-modal max-w-md space-y-4">
+            <h2 className="text-lg font-semibold text-ink">
               Delete College?
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-ink-muted">
               Are you sure you want to remove{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-ink">
                 {deleteTarget.name} ({deleteTarget.nic_name})
               </span>
               ? This action cannot be undone.
@@ -849,14 +867,14 @@ export default function AdminCollegesClient({
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                className="ja-btn-secondary"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => void handleConfirmDelete()}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition cursor-pointer"
+                className="ja-btn-danger-solid"
               >
                 Delete
               </button>

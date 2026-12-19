@@ -1,26 +1,195 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f5f4;
+  --foreground: #1f1e1c;
+
+  /* Jammu Archive / Notion-inspired warm paper palette */
+  --canvas-soft: #f6f5f4;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --hairline: #e6e6e6;
+  --ink: #1f1e1c;
+  --ink-secondary: #31302e;
+  --ink-muted: #615d59;
+  --ink-faint: #a39e98;
+  --primary: #0075de;
+  --primary-active: #005bab;
+  --hero: #213183;
+
+  /* Decorative sticker palette — decoration only, never CTAs */
+  --sticker-sky: #62aef0;
+  --sticker-purple: #d6b6f6;
+  --sticker-pink: #ff64c8;
+  --sticker-orange: #dd5b00;
+  --sticker-teal: #2a9d99;
+  --sticker-green: #1aae39;
+  --danger: #c22a2a;
+  --danger-soft: #fdf0ef;
+  --danger-border: #f3c9c5;
+  --danger-contrast: #ffffff;
+
+  --elevation-soft: 0 0.175px 1.041px rgba(0, 0, 0, 0.01),
+    0 0.8px 2.925px rgba(0, 0, 0, 0.02),
+    0 2.025px 7.847px rgba(0, 0, 0, 0.027), 0 4px 18px rgba(0, 0, 0, 0.04);
+  --elevation-elevated: 0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 10px rgba(0, 0, 0, 0.04), 0 12px 24px rgba(0, 0, 0, 0.05),
+    0 23px 52px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111110;
+    --foreground: #f2f1ef;
+    --canvas-soft: #111110;
+    --canvas: #181817;
+    --surface: #181817;
+    --hairline: #2c2b29;
+    --ink: #f2f1ef;
+    --ink-secondary: #d8d5d1;
+    --ink-muted: #a39e98;
+    --ink-faint: #7a7570;
+    --danger: #f07a72;
+    --danger-soft: #2a1514;
+    --danger-border: #5a2622;
+    --danger-contrast: #1b1110;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas-soft: var(--canvas-soft);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-hairline: var(--hairline);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-contrast: var(--danger-contrast);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-primary: var(--primary);
+  --color-primary-active: var(--primary-active);
+  --color-hero: var(--hero);
+  --color-sticker-sky: var(--sticker-sky);
+  --color-sticker-purple: var(--sticker-purple);
+  --color-sticker-pink: var(--sticker-pink);
+  --color-sticker-orange: var(--sticker-orange);
+  --color-sticker-teal: var(--sticker-teal);
+  --color-sticker-green: var(--sticker-green);
+  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --shadow-soft: var(--elevation-soft);
+  --shadow-elevated: var(--elevation-elevated);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light dark;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas-soft);
+  color: var(--ink);
+  font-family: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "lnum" 1;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Surfaces — 12px cards, warm hairlines, barely-there elevation. */
+  .ja-card {
+    @apply rounded-xl border border-hairline bg-surface shadow-soft;
+  }
+
+  .ja-card-flat {
+    @apply rounded-xl border border-hairline bg-surface;
+  }
+
+  .ja-modal {
+    @apply max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-hairline bg-surface p-6 shadow-elevated;
+  }
+
+  /* Typography helpers */
+  .ja-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint;
+  }
+
+  .ja-label {
+    @apply mb-1.5 block text-xs font-semibold text-ink-secondary;
+  }
+
+  .ja-page-title {
+    @apply text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl;
+  }
+
+  /* Form fields — deliberately tight 4px radius, per DESIGN.md. */
+  .ja-input {
+    @apply w-full rounded border border-hairline bg-surface px-3 py-2 text-sm text-ink shadow-xs transition outline-none placeholder:text-ink-faint focus:border-primary focus:ring-2 focus:ring-primary/20;
+  }
+
+  /* Buttons: pill CTAs, 8px-radius utility actions. */
+  .ja-btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white shadow-soft transition-colors hover:bg-primary-active active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ja-btn-secondary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink shadow-soft transition-colors hover:bg-canvas-soft active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ja-btn-utility {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ja-btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-danger-border bg-surface px-3 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-danger-soft disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ja-btn-danger-solid {
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-danger px-4 py-2 text-sm font-medium text-danger-contrast shadow-soft transition-opacity hover:opacity-90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .ja-icon-btn {
+    @apply inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-canvas-soft hover:text-ink disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /* Pills / tags */
+  .ja-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas-soft px-2.5 py-0.5 text-xs font-medium text-ink-secondary;
+  }
+
+  .ja-badge-mono {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas-soft px-2.5 py-0.5 font-mono text-xs font-medium text-ink-secondary;
+  }
+
+  .ja-skeleton {
+    @apply animate-pulse rounded-lg bg-hairline/70;
+  }
+
+  .ja-banner-danger {
+    @apply flex items-center justify-between gap-4 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger;
+  }
+
+  .ja-banner-success {
+    @apply flex items-center justify-between gap-4 rounded-xl border border-sticker-green/25 bg-sticker-green/10 px-4 py-3 text-sm text-ink-secondary;
+  }
 }

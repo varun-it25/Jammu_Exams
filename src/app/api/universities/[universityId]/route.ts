@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { ObjectId } from "mongodb";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 interface RouteContext {
   params: Promise<{ universityId: string }>;
@@ -92,6 +93,8 @@ function buildFilter(universityId: string) {
 }
 
 export async function GET(_req: Request, context: RouteContext) {
+  await connection();
+
   try {
     const { universityId } = await context.params;
     const doc = await db
@@ -117,6 +120,9 @@ export async function GET(_req: Request, context: RouteContext) {
 
 export async function PATCH(req: Request, context: RouteContext) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const { universityId } = await context.params;
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -226,6 +232,9 @@ export async function PATCH(req: Request, context: RouteContext) {
 
 export async function DELETE(_req: Request, context: RouteContext) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const { universityId } = await context.params;
     const filter = buildFilter(universityId);
 

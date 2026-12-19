@@ -65,12 +65,28 @@ function getSubjectKey(subject: SubjectItem): string {
     return subject._id || subject.code
 }
 
-function extractList<T>(data: any, keys: string[]): T[] {
-    if (Array.isArray(data)) return data
-    for (const key of keys) {
-        if (Array.isArray(data?.[key])) return data[key]
+function extractList<T>(data: unknown, keys: string[]): T[] {
+    if (Array.isArray(data)) return data as T[]
+    if (data && typeof data === 'object') {
+        const record = data as Record<string, unknown>
+        for (const key of keys) {
+            if (Array.isArray(record[key])) return record[key] as T[]
+        }
     }
     return []
+}
+
+function getErrorMessage(data: unknown, fallback: string): string {
+    if (data && typeof data === 'object') {
+        const record = data as Record<string, unknown>
+        if (typeof record.error === 'string' && record.error) return record.error
+        if (typeof record.message === 'string' && record.message) return record.message
+    }
+    return fallback
+}
+
+function getErrorText(err: unknown, fallback: string): string {
+    return err instanceof Error && err.message ? err.message : fallback
 }
 
 const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
@@ -103,8 +119,6 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
     const [successMessage, setSuccessMessage] = useState('')
 
     const fetchData = useCallback(async () => {
-        setLoading(true)
-        setError('')
         try {
             const [subjectsRes, collegesRes, universitiesRes] = await Promise.all([
                 fetch(subjectsUrl, { cache: 'no-store' }),
@@ -112,18 +126,18 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                 fetch(universitiesUrl, { cache: 'no-store' })
             ])
 
-            const subjectsData = await subjectsRes.json().catch(() => ({})) as any
-            const collegesData = await collegesRes.json().catch(() => ({})) as any
-            const universitiesData = await universitiesRes.json().catch(() => ({})) as any
+            const subjectsData: unknown = await subjectsRes.json().catch(() => ({}))
+            const collegesData: unknown = await collegesRes.json().catch(() => ({}))
+            const universitiesData: unknown = await universitiesRes.json().catch(() => ({}))
 
             if (!subjectsRes.ok) {
-                throw new Error(subjectsData?.error || subjectsData?.message || 'Failed to load subjects.')
+                throw new Error(getErrorMessage(subjectsData, 'Failed to load subjects.'))
             }
             if (!collegesRes.ok && collegesRes.status !== 404) {
-                throw new Error(collegesData?.error || collegesData?.message || 'Failed to load colleges.')
+                throw new Error(getErrorMessage(collegesData, 'Failed to load colleges.'))
             }
             if (!universitiesRes.ok && universitiesRes.status !== 404) {
-                throw new Error(universitiesData?.error || universitiesData?.message || 'Failed to load universities.')
+                throw new Error(getErrorMessage(universitiesData, 'Failed to load universities.'))
             }
 
             const subList = extractList<SubjectItem>(subjectsData, ['subjects', 'data'])
@@ -133,28 +147,38 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
             setSubjects(subList)
             setColleges(colList)
             setUniversities(uniList)
+            setError('')
 
             const defaultCol = colList[0]
             const defaultUni =
                 defaultCol?.uni_code ||
                 uniList[0]?.code ||
                 subList[0]?.uni_code ||
-                ''
+ ''
 
             setFormData((prev) => ({
                 ...prev,
                 col_code: prev.col_code || defaultCol?.code || '',
                 uni_code: prev.uni_code || defaultUni
             }))
-        } catch (err: any) {
-            setError(err?.message || 'Something went wrong while fetching data.')
+        } catch (err: unknown) {
+            setError(getErrorText(err, 'Something went wrong while fetching data.'))
         } finally {
             setLoading(false)
         }
     }, [subjectsUrl, collegesUrl, universitiesUrl])
 
-    useEffect(() => {
+    const refreshData = useCallback(() => {
+        setLoading(true)
+        setError('')
+        setSuccessMessage('')
         void fetchData()
+    }, [fetchData])
+
+    useEffect(() => {
+        queueMicrotask(() => {
+            void fetchData()
+        })
     }, [fetchData])
 
     const closeModal = useCallback(() => {
@@ -344,16 +368,18 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                 body: JSON.stringify(formData)
             })
 
-            const data = await res.json().catch(() => ({})) as any
+            const data: unknown = await res.json().catch(() => ({}))
             if (!res.ok) {
                 throw new Error(
-                    data?.error ||
-                    data?.message ||
-                    (isEditing ? 'Failed to update subject.' : 'Failed to create subject.')
+                    getErrorMessage(
+                        data,
+                        isEditing ? 'Failed to update subject.' : 'Failed to create subject.'
+                    )
                 )
             }
 
-            const savedSubject: SubjectItem = data?.subject || data
+            const record = data && typeof data === 'object' ? (data as Record<string, unknown>) : null
+            const savedSubject = (record?.subject ?? data) as SubjectItem
 
             if (isEditing && editing) {
                 const editingKey = getSubjectKey(editing)
@@ -363,18 +389,18 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                     )
                 )
                 setSuccessMessage(
-                    `Subject "${savedSubject.name}" (${savedSubject.code}) updated.`
+ `Subject "${savedSubject.name}" (${savedSubject.code}) updated.`
                 )
             } else {
                 setSubjects((prev) => [savedSubject, ...prev])
                 setSuccessMessage(
-                    `Subject "${savedSubject.name}" (${savedSubject.code}) added.`
+ `Subject "${savedSubject.name}" (${savedSubject.code}) added.`
                 )
             }
 
             closeModal()
-        } catch (err: any) {
-            setFormError(err?.message || 'Could not save subject.')
+        } catch (err: unknown) {
+            setFormError(getErrorText(err, 'Could not save subject.'))
         } finally {
             setSubmitting(false)
         }
@@ -384,7 +410,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
         const key = getSubjectKey(subject)
         if (!key) return
         const confirmed = window.confirm(
-            `Delete subject "${subject.name}" (${subject.code})? This cannot be undone.`
+ `Delete subject "${subject.name}" (${subject.code})? This cannot be undone.`
         )
         if (!confirmed) return
 
@@ -394,42 +420,42 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
 
         try {
             const res = await fetch(
-                `${subjectsUrl}/${encodeURIComponent(key)}`,
+ `${subjectsUrl}/${encodeURIComponent(key)}`,
                 { method: 'DELETE' }
             )
 
-            const data = await res.json().catch(() => ({})) as any
+            const data: unknown = await res.json().catch(() => ({}))
             if (!res.ok) {
-                throw new Error(data?.error || data?.message || 'Failed to delete subject.')
+                throw new Error(getErrorMessage(data, 'Failed to delete subject.'))
             }
 
             setSubjects((prev) => prev.filter((item) => getSubjectKey(item) !== key))
             setSuccessMessage(`Subject "${subject.name}" (${subject.code}) deleted.`)
-        } catch (err: any) {
-            setError(err?.message || 'Could not delete subject.')
+        } catch (err: unknown) {
+            setError(getErrorText(err, 'Could not delete subject.'))
         } finally {
             setDeletingKey('')
         }
     }
 
-    const inputClass =
-        'w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10'
+    const inputClass = 'ja-input'
 
     return (
-        <div className="min-h-screen flex-1 overflow-y-auto bg-zinc-50 text-zinc-900">
-            <div className="max-w-7xl mx-auto p-6 sm:p-8">
+        <div className="w-full">
+            <div className="mx-auto max-w-7xl">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+                        <p className="ja-eyebrow">Administration</p>
+                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">
                             Subjects
                         </h1>
-                        <p className="text-sm text-zinc-500 mt-1">
+                        <p className="text-sm text-ink-muted mt-1">
                             {subjects.length} {subjects.length === 1 ? 'subject' : 'subjects'} ·{' '}
                             {colleges.length} {colleges.length === 1 ? 'college' : 'colleges'} ·{' '}
                             {universities.length} {universities.length === 1 ? 'university' : 'universities'}
                             {hasActiveFilters && (
-                                <span className="ml-1.5 text-zinc-700 font-medium">
+                                <span className="ml-1.5 text-ink-secondary font-medium">
                                     · Showing {filteredSubjects.length}
                                 </span>
                             )}
@@ -439,16 +465,16 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                     <div className="flex items-center gap-2.5">
                         <button
                             type="button"
-                            onClick={fetchData}
+                            onClick={refreshData}
                             disabled={loading}
-                            className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 shadow-xs transition hover:bg-zinc-100 disabled:opacity-50 cursor-pointer"
+                            className="ja-btn-secondary"
                         >
                             {loading ? 'Refreshing...' : 'Refresh'}
                         </button>
                         <button
                             type="button"
                             onClick={openCreateModal}
-                            className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-zinc-900 text-sm font-medium text-white shadow-xs transition hover:bg-zinc-800 cursor-pointer"
+                            className="ja-btn-primary"
                         >
                             + Add Subject
                         </button>
@@ -457,12 +483,12 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
 
                 {/* Feedback Banners */}
                 {successMessage && (
-                    <div className="mb-4 px-4 py-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm flex items-center justify-between gap-4">
+                    <div className="ja-banner-success mb-4">
                         <span>{successMessage}</span>
                         <button
                             type="button"
                             onClick={() => setSuccessMessage('')}
-                            className="text-xs font-medium text-emerald-700 hover:text-emerald-900 underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-ink-muted hover:text-ink underline shrink-0 cursor-pointer"
                         >
                             Dismiss
                         </button>
@@ -470,12 +496,12 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                 )}
 
                 {error && (
-                    <div className="mb-4 px-4 py-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 text-sm flex items-center justify-between gap-4">
+                    <div className="ja-banner-danger mb-4">
                         <span>{error}</span>
                         <button
                             type="button"
-                            onClick={fetchData}
-                            className="text-xs font-medium text-rose-700 hover:text-rose-900 underline shrink-0 cursor-pointer"
+                            onClick={refreshData}
+                            className="text-xs font-medium text-danger hover:underline shrink-0 cursor-pointer"
                         >
                             Retry
                         </button>
@@ -483,7 +509,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                 )}
 
                 {/* Search & Filters Toolbar */}
-                <div className="bg-white border border-zinc-200 rounded-xl p-4 shadow-xs mb-6">
+                <div className="ja-card mb-6 p-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <input
                             type="text"
@@ -557,11 +583,11 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                     </div>
 
                     {hasActiveFilters && (
-                        <div className="mt-3 pt-3 border-t border-zinc-100 flex items-center justify-end">
+                        <div className="mt-3 pt-3 border-t border-hairline flex items-center justify-end">
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-xs font-medium text-zinc-600 hover:text-zinc-900 underline cursor-pointer"
+                                className="text-xs font-medium text-ink-muted hover:text-ink underline cursor-pointer"
                             >
                                 Clear all filters
                             </button>
@@ -575,26 +601,26 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                         {Array.from({ length: 6 }).map((_, idx) => (
                             <div
                                 key={idx}
-                                className="h-48 rounded-xl border border-zinc-200 bg-white animate-pulse p-5 flex flex-col justify-between"
+                                className="ja-card h-48 animate-pulse p-5 flex flex-col justify-between"
                             >
                                 <div className="space-y-3">
                                     <div className="flex justify-between">
-                                        <div className="h-5 w-20 bg-zinc-200 rounded" />
-                                        <div className="h-5 w-24 bg-zinc-200 rounded" />
+                                        <div className="h-5 w-20 bg-hairline/70 rounded" />
+                                        <div className="h-5 w-24 bg-hairline/70 rounded" />
                                     </div>
-                                    <div className="h-5 w-3/4 bg-zinc-200 rounded" />
-                                    <div className="h-4 w-1/2 bg-zinc-100 rounded" />
+                                    <div className="h-5 w-3/4 bg-hairline/70 rounded" />
+                                    <div className="h-4 w-1/2 bg-hairline/40 rounded" />
                                 </div>
-                                <div className="h-7 w-full bg-zinc-100 rounded" />
+                                <div className="h-7 w-full bg-hairline/40 rounded" />
                             </div>
                         ))}
                     </div>
                 ) : filteredSubjects.length === 0 ? (
-                    <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center shadow-xs">
-                        <p className="text-base font-semibold text-zinc-900 mb-1">
+                    <div className="ja-card p-12 text-center">
+                        <p className="text-base font-semibold text-ink mb-1">
                             No subjects found
                         </p>
-                        <p className="text-sm text-zinc-500 mb-5">
+                        <p className="text-sm text-ink-muted mb-5">
                             {subjects.length === 0
                                 ? 'Get started by adding your first subject.'
                                 : 'Try adjusting your search or filter selections.'}
@@ -603,7 +629,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="px-4 py-2 rounded-lg text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
+                                className="ja-btn-primary"
                             >
                                 + Add Subject
                             </button>
@@ -611,7 +637,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="px-4 py-2 rounded-lg text-sm font-medium border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                                className="ja-btn-secondary"
                             >
                                 Reset filters
                             </button>
@@ -639,33 +665,33 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             return (
                                 <div
                                     key={key}
-                                    className="group rounded-xl border border-zinc-200 bg-white p-5 flex flex-col justify-between gap-4 shadow-xs transition hover:border-zinc-300 hover:shadow-sm"
+                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-ink-faint/40 hover:shadow-elevated"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2 mb-3">
-                                            <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700 border border-zinc-200">
+                                            <span className="ja-badge-mono">
                                                 {subject.code}
                                             </span>
-                                            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                                            <span className="ja-badge">
                                                 {subject.deg_type} · {subject.deg_name}
                                             </span>
                                         </div>
 
-                                        <h2 className="font-semibold text-base text-zinc-900 leading-snug">
+                                        <h2 className="font-semibold text-base text-ink leading-snug">
                                             {subject.name}
                                         </h2>
-                                        <p className="text-xs font-medium text-zinc-500 mt-0.5">
+                                        <p className="text-xs font-medium text-ink-muted mt-0.5">
                                             {subject.nic_name}
                                         </p>
                                         <p
-                                            className="text-xs text-zinc-500 mt-2 truncate"
+                                            className="text-xs text-ink-muted mt-2 truncate"
                                             title={collegeLabel}
                                         >
                                             {collegeLabel}
                                         </p>
                                         {universityLabel && (
                                             <p
-                                                className="text-xs text-zinc-400 mt-0.5 truncate"
+                                                className="text-xs text-ink-faint mt-0.5 truncate"
                                                 title={university ? `${university.name} (${university.code})` : universityLabel}
                                             >
                                                 {universityLabel}
@@ -673,19 +699,19 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                         )}
                                     </div>
 
-                                    <div className="border-t border-zinc-100 pt-3.5 flex items-center justify-between gap-3">
+                                    <div className="border-t border-hairline pt-3.5 flex items-center justify-between gap-3">
                                         <div className="flex flex-wrap gap-1.5 min-w-0">
                                             {activeFlags.length > 0 ? (
                                                 activeFlags.map((flag) => (
                                                     <span
                                                         key={flag}
-                                                        className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-700"
+                                                        className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-muted"
                                                     >
                                                         {flag}
                                                     </span>
                                                 ))
                                             ) : (
-                                                <span className="text-xs text-zinc-400">
+                                                <span className="text-xs text-ink-faint">
                                                     No course flags
                                                 </span>
                                             )}
@@ -695,7 +721,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                             <button
                                                 type="button"
                                                 onClick={() => openEditModal(subject)}
-                                                className="px-2.5 py-1 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 cursor-pointer"
+                                                className="ja-btn-utility"
                                             >
                                                 Edit
                                             </button>
@@ -703,7 +729,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                                 type="button"
                                                 onClick={() => handleDeleteSubject(subject)}
                                                 disabled={isDeleting}
-                                                className="px-2.5 py-1 rounded-md border border-rose-200 bg-white text-xs font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                                                className="ja-btn-danger"
                                             >
                                                 {isDeleting ? 'Deleting...' : 'Delete'}
                                             </button>
@@ -719,15 +745,15 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
             {/* Create / Edit Subject Modal */}
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
                     onClick={closeModal}
                 >
                     <div
-                        className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+                        className="ja-modal max-w-lg"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between pb-4 mb-5 border-b border-zinc-100">
-                            <h2 className="text-lg font-bold text-zinc-900">
+                        <div className="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
+                            <h2 className="text-lg font-bold text-ink">
                                 {editingSubject
                                     ? `Edit Subject (${editingSubject.code})`
                                     : 'Add New Subject'}
@@ -736,14 +762,14 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                 type="button"
                                 onClick={closeModal}
                                 aria-label="Close modal"
-                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition cursor-pointer"
+                                className="ja-icon-btn"
                             >
                                 ✕
                             </button>
                         </div>
 
                         {formError && (
-                            <div className="mb-4 px-3.5 py-2.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium">
+                            <div role="alert" className="ja-banner-danger mb-4">
                                 {formError}
                             </div>
                         )}
@@ -751,7 +777,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                         <form onSubmit={handleSubmitSubject} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         University *
                                     </label>
                                     {universities.length > 0 ? (
@@ -785,7 +811,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         College *
                                     </label>
                                     {collegesForModal.length > 0 ? (
@@ -821,7 +847,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Degree Level *
                                     </label>
                                     <select
@@ -840,7 +866,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Degree Name *
                                     </label>
                                     <select
@@ -861,7 +887,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Subject Name *
                                     </label>
                                     <input
@@ -876,7 +902,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+                                    <label className="ja-label">
                                         Nickname / Short Name *
                                     </label>
                                     <input
@@ -892,7 +918,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-zinc-700 mb-2">
+                                <label className="ja-label">
                                     Included Course Categories
                                 </label>
                                 <div className="grid grid-cols-3 gap-2">
@@ -907,8 +933,8 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                                 onClick={() => handleIncludedToggle(key)}
                                                 className={`px-3 py-2 rounded-lg border text-xs font-semibold uppercase transition cursor-pointer ${
                                                     checked
-                                                        ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-                                                        : 'bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50'
+                                                        ? 'bg-primary text-white border-primary shadow-xs'
+                                                        : 'bg-surface text-ink-secondary border-hairline hover:bg-canvas-soft'
                                                 }`}
                                             >
                                                 {key}
@@ -918,18 +944,18 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                 </div>
                             </div>
 
-                            <div className="flex justify-end gap-2 pt-4 border-t border-zinc-100">
+                            <div className="flex justify-end gap-2 pt-4 border-t border-hairline">
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer"
+                                    className="ja-btn-secondary"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="px-4 py-2 rounded-lg bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 transition cursor-pointer"
+                                    className="ja-btn-primary"
                                 >
                                     {submitting
                                         ? 'Saving...'

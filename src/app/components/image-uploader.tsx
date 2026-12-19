@@ -220,22 +220,27 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
     );
 
     const dropzoneClasses = [
-      "w-full border-2 border-dashed text-xs min-h-20 px-3 py-2 flex items-center justify-between gap-3 cursor-pointer rounded-lg transition",
-      isDragActive ? "border-blue-500 bg-blue-50/40" : "",
-      previewUrl && !uploadError ? "border-green-500" : "",
-      uploadError ? "border-red-500" : "",
-      uploading ? "opacity-60 cursor-wait" : "",
+      "flex min-h-20 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border-2 border-dashed px-3 py-2.5 text-xs transition-colors",
+      isDragActive
+        ? "border-primary bg-primary/5 text-ink"
+        : uploadError
+          ? "border-danger-border bg-danger-soft"
+          : previewUrl || value
+            ? "border-hairline bg-canvas-soft/70"
+            : "border-hairline bg-surface hover:border-ink-faint/60 hover:bg-canvas-soft/60",
+      uploading ? "cursor-wait opacity-60" : "",
     ]
       .filter(Boolean)
       .join(" ");
 
     return (
       <div className={`w-full space-y-1.5 ${className}`.trim()}>
-        {label && <p className="text-xs font-bold pl-0.5">{label} :</p>}
+        {label && <p className="ja-label">{label}</p>}
 
         <div
           role="button"
           tabIndex={0}
+          aria-disabled={uploading || undefined}
           onClick={() => !uploading && fileInputRef.current?.click()}
           onKeyDown={(e) => {
             if ((e.key === "Enter" || e.key === " ") && !uploading) {
@@ -263,34 +268,42 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
             }}
           />
 
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
             {previewUrl && (
               <img
                 src={previewUrl}
                 alt="Upload preview"
-                className="h-12 w-12 rounded-md object-contain border bg-white p-0.5 shrink-0"
+                className="h-12 w-12 shrink-0 rounded-md border border-hairline bg-surface object-contain p-0.5"
               />
             )}
 
-            <div className="truncate">
+            <div className="min-w-0">
               {uploading ? (
-                <p className="font-medium text-slate-700">
-                  Uploading to Cloudinary...
+                <p className="flex items-center gap-2 font-medium text-ink-secondary">
+                  <span
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-primary"
+                  />
+                  Uploading to Cloudinary…
                 </p>
               ) : imageFile ? (
-                <p className="text-green-600 font-medium truncate">
-                  {imageFile.name} (Ready)
+                <p className="truncate font-medium text-ink-secondary">
+                  {imageFile.name} <span className="text-ink-faint">(Ready)</span>
                 </p>
               ) : value ? (
-                <p className="text-green-600 font-medium truncate">
-                  Image is Added
+                <p className="flex items-center gap-1.5 font-medium text-ink-secondary">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-sticker-green"
+                  />
+                  Image is added
                 </p>
               ) : isDragActive ? (
-                <p>Drop the file here...</p>
+                <p className="font-medium text-ink">Drop the file here…</p>
               ) : (
-                <p>
+                <p className="text-ink-muted">
                   Drag &amp; drop a file here, or{" "}
-                  <span className="underline text-blue-500 font-semibold">
+                  <span className="font-semibold text-primary underline">
                     Browse
                   </span>
                 </p>
@@ -302,14 +315,18 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
             <button
               type="button"
               onClick={handleClear}
-              className="text-xs text-red-600 hover:underline shrink-0 cursor-pointer"
+              className="ja-btn-danger shrink-0"
             >
               Remove
             </button>
           )}
         </div>
 
-        {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+        {uploadError && (
+          <p role="alert" className="text-xs text-danger">
+            {uploadError}
+          </p>
+        )}
       </div>
     );
   }

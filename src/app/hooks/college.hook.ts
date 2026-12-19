@@ -3,24 +3,36 @@ import { CollegesApi } from "@/app/types/college.type";
 import { getColleges } from "@/app/services/college.service";
 
 const initialState: CollegesApi = {
-    loading: true,
-    statusCode: 200,
-    success: false,
-    data: null,
-    error: "",
-}
+  loading: true,
+  statusCode: 200,
+  success: false,
+  data: null,
+  error: "",
+};
 
 export function useGetColleges(endpoint = "/api/colleges") {
-    const [state, setState] = useState<CollegesApi>(initialState);
+  const [result, setResult] = useState<{
+    key: string;
+    state: CollegesApi;
+  } | null>(null);
 
-    useEffect(() => {
-        let active = true;
-        setState(initialState);
-        getColleges(endpoint).then((res) => active && setState(res));
-        return () => {
-            active = false;
-        };
-    }, [endpoint]);
+  useEffect(() => {
+    let active = true;
 
-    return state;
+    getColleges(endpoint).then((res) => {
+      if (active) {
+        setResult({ key: endpoint, state: res });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [endpoint]);
+
+  if (!result || result.key !== endpoint) {
+    return initialState;
+  }
+
+  return result.state;
 }

@@ -1,41 +1,60 @@
 export default function PapersSkeleton() {
   return (
-    <div className="max-w-5xl mx-auto p-6 animate-pulse">
-      {/* Header & Filter Bar Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div className="space-y-2">
-          <div className="h-8 w-52 bg-gray-200 dark:bg-gray-800 rounded-md" />
-          <div className="h-4 w-72 bg-gray-200 dark:bg-gray-800 rounded-md" />
-        </div>
-        <div className="flex gap-3">
-          <div className="h-10 w-36 bg-gray-200 dark:bg-gray-800 rounded-lg" />
-          <div className="h-10 w-56 bg-gray-200 dark:bg-gray-800 rounded-lg" />
-        </div>
+    <div
+      className="mx-auto max-w-5xl animate-pulse px-6 py-10 sm:py-14"
+      aria-busy="true"
+      aria-label="Loading question papers"
+    >
+      {/* Back link + Header Skeleton */}
+      <div className="mb-5 space-y-2">
+        <div className="ja-skeleton h-4 w-32" />
+      </div>
+
+      <div className="mb-6 space-y-2.5">
+        <div className="ja-skeleton h-3 w-20" />
+        <div className="ja-skeleton h-9 w-56 sm:h-10 sm:w-64" />
+        <div className="ja-skeleton h-4 w-48" />
+      </div>
+
+      {/* Filter Bar Skeleton */}
+      <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-hairline bg-surface p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <div
+            key={n}
+            className={`ja-skeleton h-9 w-full rounded ${n === 1 ? "sm:col-span-2 lg:col-span-1" : ""}`}
+          />
+        ))}
       </div>
 
       {/* Papers List Skeleton */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <div
             key={n}
-            className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 space-y-4"
+            className="flex flex-row items-stretch gap-3.5 rounded-xl border border-hairline bg-surface p-3.5 shadow-soft sm:gap-4 sm:p-4"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex gap-2">
-                <div className="h-6 w-20 bg-gray-200 dark:bg-gray-800 rounded-full" />
-                <div className="h-6 w-16 bg-gray-200 dark:bg-gray-800 rounded-full" />
+            {/* Preview Thumbnail Placeholder */}
+            <div className="ja-skeleton w-20 shrink-0 rounded-lg sm:w-28" />
+
+            {/* Details + Actions Placeholder */}
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  <div className="ja-skeleton h-5 w-14 rounded-full" />
+                  <div className="ja-skeleton h-5 w-12 rounded-full" />
+                </div>
+                <div className="ja-skeleton h-4 w-10" />
               </div>
-              <div className="h-4 w-20 bg-gray-200 dark:bg-gray-800 rounded" />
-            </div>
 
-            <div className="space-y-2">
-              <div className="h-6 w-2/3 bg-gray-200 dark:bg-gray-800 rounded" />
-              <div className="h-4 w-1/3 bg-gray-200 dark:bg-gray-800 rounded" />
-            </div>
+              <div className="space-y-1.5">
+                <div className="ja-skeleton h-5 w-2/3" />
+                <div className="ja-skeleton h-3.5 w-1/3" />
+              </div>
 
-            <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex gap-3">
-              <div className="h-9 flex-1 bg-gray-200 dark:bg-gray-800 rounded-lg" />
-              <div className="h-9 flex-1 bg-gray-200 dark:bg-gray-800 rounded-lg" />
+              <div className="flex items-center gap-2 border-t border-hairline pt-2">
+                <div className="ja-skeleton h-7 flex-1 rounded-lg" />
+                <div className="ja-skeleton h-7 flex-1 rounded-lg" />
+              </div>
             </div>
           </div>
         ))}

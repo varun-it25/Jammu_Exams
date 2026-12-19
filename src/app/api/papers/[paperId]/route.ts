@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 function buildPaperFilter(rawId: string) {
   const decoded = decodeURIComponent(rawId).trim();
@@ -24,6 +25,8 @@ export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ paperId: string }> }
 ) {
+  await connection();
+
   try {
     const { paperId } = await context.params;
     if (!paperId?.trim()) {
@@ -56,6 +59,9 @@ export async function PUT(
   context: { params: Promise<{ paperId: string }> }
 ) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const { paperId } = await context.params;
     if (!paperId?.trim()) {
       return NextResponse.json(
@@ -209,6 +215,9 @@ export async function DELETE(
   context: { params: Promise<{ paperId: string }> }
 ) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const { paperId } = await context.params;
     if (!paperId?.trim()) {
       return NextResponse.json(

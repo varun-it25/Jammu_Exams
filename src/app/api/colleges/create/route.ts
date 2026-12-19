@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 interface LocationInput {
   state?: string;
@@ -79,6 +80,9 @@ async function generateNextCollegeCode(): Promise<string> {
 
 export async function POST(req: Request) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json(

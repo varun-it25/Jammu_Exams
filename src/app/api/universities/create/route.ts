@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 interface LocationInput {
   state?: string;
@@ -60,7 +61,7 @@ async function generateNextUniversityCode(): Promise<string> {
 
   let maxNum = 0;
   for (const doc of existingDocs) {
-    const match = /^UNI(\d+)\$/i.exec(String(doc.code ?? "").trim());
+    const match = /^UNI(\d+)$/i.exec(String(doc.code ?? "").trim());
     if (match) {
       const num = Number(match[1]);
       if (!Number.isNaN(num) && num > maxNum) {
@@ -79,6 +80,9 @@ async function generateNextUniversityCode(): Promise<string> {
 
 export async function POST(req: Request) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json(

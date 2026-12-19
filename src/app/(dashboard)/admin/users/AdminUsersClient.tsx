@@ -35,6 +35,11 @@ function getUserKey(user: UserItem, index: number): string {
   return String(user._id || user.id || user.email || index);
 }
 
+function getInitials(user: UserItem): string {
+  const source = (user.name || user.email || "U").trim();
+  return source.slice(0, 2).toUpperCase() || "U";
+}
+
 function formatDate(value?: string | Date): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -59,8 +64,6 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
 
   const fetchUsers = useCallback(
     async (signal?: AbortSignal) => {
-      setLoading(true);
-      setFetchError(null);
       try {
         const res = await fetch(usersApiUrl, {
           cache: "no-store",
@@ -78,6 +81,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
           throw new Error(message);
         }
 
+        setFetchError(null);
         setUsers(parseUsersResponse(data));
       } catch (err: unknown) {
         if (err instanceof Error && err.name === "AbortError") return;
@@ -85,7 +89,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
           err instanceof Error ? err.message : "Could not load users."
         );
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) setLoading(false);
       }
     },
     [usersApiUrl]
@@ -93,8 +97,17 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchUsers(controller.signal);
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void fetchUsers(controller.signal);
+    });
     return () => controller.abort();
+  }, [fetchUsers]);
+
+  const refreshUsers = useCallback(() => {
+    setLoading(true);
+    setFetchError(null);
+    void fetchUsers();
   }, [fetchUsers]);
 
   const filteredUsers = useMemo(() => {
@@ -113,182 +126,281 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
     });
   }, [users, search, selectedRole]);
 
+  const stats = useMemo(() => {
+    const admins = users.filter(
+      (u) => (u.role || "user").toLowerCase() === "admin"
+    ).length;
+    const verified = users.filter((u) => Boolean(u.emailVerified)).length;
+    return [
+      { label: "Total users", value: users.length },
+      { label: "Administrators", value: admins },
+      { label: "Verified emails", value: verified },
+    ];
+  }, [users]);
+
+  const initialLoad = loading && users.length === 0;
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 p-6 md:p-10">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              View registered users, roles, verification status, and account dates.
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Header */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="ja-eyebrow">Administration</p>
+          <h1 className="ja-page-title mt-1.5">Users</h1>
+          <p className="mt-2 text-sm leading-6 text-ink-secondary">
+            View registered users, roles, verification status, and account dates.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={refreshUsers}
+          disabled={loading}
+          className="ja-btn-secondary self-start sm:self-auto"
+        >
+          <svg
+            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"
+            />
+          </svg>
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
+      </header>
+
+      {/* Summary */}
+      <section aria-label="User summary" className="grid gap-4 sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="ja-card p-5">
+            <p className="ja-eyebrow">{stat.label}</p>
+            <p className="mt-2 text-2xl font-bold tracking-[-0.03rem] text-ink tabular-nums">
+              {initialLoad ? (
+                <span className="ja-skeleton inline-block h-7 w-12 align-middle" />
+              ) : (
+                stat.value.toLocaleString()
+              )}
             </p>
           </div>
+        ))}
+      </section>
 
+      {/* Error Banner */}
+      {fetchError && (
+        <div role="alert" className="ja-banner-danger">
+          <span>{fetchError}</span>
           <button
             type="button"
-            onClick={() => void fetchUsers()}
+            onClick={refreshUsers}
             disabled={loading}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
+            className="shrink-0 cursor-pointer text-xs font-medium text-danger underline-offset-2 hover:underline disabled:opacity-50"
           >
-            {loading ? "Loading..." : "Refresh"}
+            Retry
           </button>
         </div>
+      )}
 
-        {/* Error Banner */}
-        {fetchError && (
-          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{fetchError}</span>
-            <button
-              type="button"
-              onClick={() => void fetchUsers()}
-              className="font-medium underline ml-4 cursor-pointer"
-            >
-              Retry
-            </button>
-          </div>
-        )}
+      {/* Search & Filter */}
+      <div className="ja-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full flex-col gap-3 sm:max-w-xl sm:flex-row">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name or email..."
+            aria-label="Search users"
+            className="ja-input sm:max-w-sm"
+          />
 
-        {/* Search & Filter */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:max-w-2xl">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name or email..."
-              className="w-full sm:max-w-sm rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-
-            <select
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r === "ALL" ? "All Roles" : r}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="text-sm text-slate-500 shrink-0">
-            Showing{" "}
-            <span className="font-semibold text-slate-800">
-              {filteredUsers.length}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-slate-800">
-              {users.length}
-            </span>{" "}
-            users
-          </div>
+          <select
+            value={selectedRole}
+            onChange={(e) => setSelectedRole(e.target.value)}
+            aria-label="Filter by role"
+            className="ja-input sm:w-44"
+          >
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r === "ALL" ? "All Roles" : r}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="py-3.5 px-4">User</th>
-                  <th className="py-3.5 px-4">Email</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-4">Verified</th>
-                  <th className="py-3.5 px-4">Joined</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
-                {loading ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="py-12 px-4 text-center text-slate-500"
-                    >
-                      Loading users from {usersApiUrl}...
-                    </td>
-                  </tr>
-                ) : filteredUsers.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="py-12 px-4 text-center text-slate-500"
-                    >
-                      No users found.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredUsers.map((user, idx) => {
-                    const role = user.role || "user";
-                    const avatarSrc = user.image_url || user.image || "";
+        <div className="shrink-0 text-sm text-ink-muted">
+          Showing{" "}
+          <span className="font-semibold text-ink-secondary">
+            {initialLoad ? "—" : filteredUsers.length}
+          </span>{" "}
+          of{" "}
+          <span className="font-semibold text-ink-secondary">
+            {initialLoad ? "—" : users.length}
+          </span>{" "}
+          users
+        </div>
+      </div>
 
-                    return (
-                      <tr
-                        key={getUserKey(user, idx)}
-                        className="hover:bg-slate-50/70 transition"
-                      >
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            {avatarSrc ? (
+      {/* Table */}
+      <section className="ja-card overflow-hidden" aria-label="Registered users">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
+                <th className="px-5 py-3.5">User</th>
+                <th className="px-5 py-3.5">Email</th>
+                <th className="px-5 py-3.5">Role</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Joined</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline text-sm">
+              {initialLoad ? (
+                [1, 2, 3, 4, 5].map((n) => (
+                  <tr key={n} aria-hidden="true">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="ja-skeleton h-9 w-9 shrink-0 rounded-full" />
+                        <div className="space-y-2">
+                          <div className="ja-skeleton h-3.5 w-32" />
+                          <div className="ja-skeleton h-3 w-24" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="ja-skeleton h-3.5 w-40" />
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="ja-skeleton h-5 w-16 rounded-full" />
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="ja-skeleton h-5 w-20 rounded-full" />
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="ja-skeleton h-3.5 w-24" />
+                    </td>
+                  </tr>
+                ))
+              ) : users.length === 0 && fetchError ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-14 text-center">
+                    <p className="text-sm font-semibold text-ink">
+                      Couldn&apos;t load users
+                    </p>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      Check your connection or permissions and try again.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={refreshUsers}
+                      disabled={loading}
+                      className="ja-btn-secondary mt-4"
+                    >
+                      Try again
+                    </button>
+                  </td>
+                </tr>
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-14 text-center">
+                    <p className="text-sm font-semibold text-ink">
+                      {users.length === 0 ? "No users yet" : "No matching users"}
+                    </p>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      {users.length === 0
+                        ? "Registered accounts will appear here once people sign up."
+                        : "Try adjusting your search or role filter."}
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map((user, idx) => {
+                  const role = (user.role || "user").toLowerCase();
+                  const isAdmin = role === "admin";
+                  const avatarSrc = user.image_url || user.image || "";
+                  const isVerified = Boolean(user.emailVerified);
+
+                  return (
+                    <tr
+                      key={getUserKey(user, idx)}
+                      className="transition-colors hover:bg-canvas-soft/70"
+                    >
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-[11px] font-semibold text-ink-secondary">
+                            <span aria-hidden="true">{getInitials(user)}</span>
+                            {avatarSrc && (
                               <img
                                 src={avatarSrc}
-                                alt={user.name}
-                                className="h-9 w-9 rounded-full object-cover border border-slate-200 shrink-0"
+                                alt=""
+                                className="absolute inset-0 h-full w-full object-cover"
                                 onError={(e) => {
                                   (
                                     e.currentTarget as HTMLImageElement
                                   ).style.display = "none";
                                 }}
                               />
-                            ) : (
-                              <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-semibold uppercase text-slate-700 shrink-0">
-                                {(user.name || user.email || "U")
-                                  .slice(0, 2)
-                                  .toUpperCase()}
-                              </div>
                             )}
-                            <div>
-                              <div className="font-semibold text-slate-900">
-                                {user.name || "—"}
-                              </div>
-                              {user._id && (
-                                <div className="text-xs text-slate-400 font-mono">
-                                  {String(user._id)}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-700">
-                          {user.email}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              role === "admin"
-                                ? "bg-indigo-50 text-indigo-700"
-                                : "bg-slate-100 text-slate-700"
-                            }`}
-                          >
-                            {role}
                           </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-600">
-                          {user.emailVerified ? "Verified" : "Unverified"}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
-                          {formatDate(user.createdAt)}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-ink">
+                              {user.name || "—"}
+                            </p>
+                            {user._id && (
+                              <p className="truncate font-mono text-[11px] text-ink-faint">
+                                {String(user._id)}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-ink-secondary">
+                        {user.email || "—"}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
+                            isAdmin
+                              ? "border-primary/20 bg-primary/10 text-primary"
+                              : "border-hairline bg-canvas-soft text-ink-secondary"
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isAdmin ? "bg-primary" : "bg-ink-faint"
+                            }`}
+                          />
+                          {role}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="ja-badge">
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isVerified ? "bg-sticker-green" : "bg-ink-faint"
+                            }`}
+                          />
+                          {isVerified ? "Verified" : "Unverified"}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-4 text-ink-muted">
+                        {formatDate(user.createdAt)}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

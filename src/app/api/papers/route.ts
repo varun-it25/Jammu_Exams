@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { db } from "@/lib/db";
 
 export async function GET() {
+  await connection();
+
   try {
 
     const rawPapers = await db

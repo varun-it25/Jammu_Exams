@@ -19,17 +19,16 @@ export default async function AdminPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 pb-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
-            Admin Dashboard
-          </h1>
-          <p className="text-sm text-zinc-500 mt-1">
-            Signed in as {session.user.name} ({session.user.role})
-          </p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <header>
+        <p className="ja-eyebrow">Administration</p>
+        <h1 className="ja-page-title mt-1.5">Admin Dashboard</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-secondary">
+          Analytics across papers, downloads, and views. Signed in as{" "}
+          <span className="font-medium text-ink">{session.user.name}</span> (
+          {session.user.role}).
+        </p>
+      </header>
 
       <AdminAnalytics />
     </div>

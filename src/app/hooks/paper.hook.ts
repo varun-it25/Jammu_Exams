@@ -28,11 +28,25 @@ export function useGetPapers(
     endpoint = "/api/papers/college",
   } = filters;
 
-  const [state, setState] = useState<PapersApiState>(initialState);
+  const requestKey = [
+    collegeId ?? "",
+    page,
+    size,
+    subject,
+    examType,
+    subjectType,
+    year,
+    semester,
+    endpoint,
+  ].join("|");
+
+  const [result, setResult] = useState<{
+    key: string;
+    state: PapersApiState;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
-    setState(initialState);
 
     getPapers(collegeId, {
       page,
@@ -44,13 +58,30 @@ export function useGetPapers(
       semester,
       endpoint,
     }).then((res) => {
-      if (active) setState(res);
+      if (active) {
+        setResult({ key: requestKey, state: res });
+      }
     });
 
     return () => {
       active = false;
     };
-  }, [collegeId, page, size, subject, examType, subjectType, year, semester, endpoint]);
+  }, [
+    collegeId,
+    page,
+    size,
+    subject,
+    examType,
+    subjectType,
+    year,
+    semester,
+    endpoint,
+    requestKey,
+  ]);
 
-  return state;
+  if (!result || result.key !== requestKey) {
+    return initialState;
+  }
+
+  return result.state;
 }

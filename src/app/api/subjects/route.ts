@@ -1,7 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
+  await connection();
+
   try {
     const { searchParams } = new URL(req.url);
     const colCode = searchParams.get("col_code")?.trim().toUpperCase();

@@ -8,8 +8,7 @@ import { ReactNode } from "react";
 const NAV_BY_ROLE: Record<"user" | "admin", NavItem[]> = {
   user: [
     { label: "Dashboard", href: "/user" },
-    { label: "Previous Papers", href: "/user/pyqs" },
-    { label: "Saved", href: "/user/saved" },
+    { label: "Browse Papers", href: "/pyq" },
     { label: "Profile", href: "/user/profile" },
   ],
   admin: [
@@ -47,7 +46,7 @@ export default function DashboardShell({
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen w-full">
+    <div className="flex min-h-screen w-full bg-canvas-soft text-ink">
       <Sidebar
         items={NAV_BY_ROLE[activeSection]}
         panelTitle={activeSection === "admin" ? "Admin Panel" : "User Panel"}
@@ -55,7 +54,9 @@ export default function DashboardShell({
         userRole={userRole}
         onSignOut={handleSignOut}
       />
-      <main className="flex-1 p-6">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:px-10 md:py-8">
+        {children}
+      </main>
     </div>
   );
 }

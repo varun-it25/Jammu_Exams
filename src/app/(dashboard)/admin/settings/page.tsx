@@ -1,7 +1,24 @@
 import React from "react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import AdminSettingsClient from "./AdminSettingsClient";
+import { auth } from "@/lib/auth";
 
-export default function AdminSettingsPage() {
+export const instant = false;
+
+export default async function AdminSettingsPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    redirect("/auth/signin");
+  }
+
+  if (session.user.role !== "admin") {
+    redirect("/user");
+  }
+
   const apiBaseUrl = (
     process.env.API_BASE_URL ||
     process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -21,6 +38,8 @@ export default function AdminSettingsPage() {
       apiBaseUrl={apiBaseUrl}
       cloudName={cloudName}
       uploadPreset={uploadPreset}
+      userId={String(session.user.id ?? "")}
+      userEmail={session.user.email ?? ""}
     />
   );
 }

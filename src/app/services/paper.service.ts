@@ -1,5 +1,5 @@
 // paper.service.ts
-import type { PapersApiState } from "@/app/types/paper.type";
+import type { PapersApiState, PapersData } from "@/app/types/paper.type";
 
 export interface PaperFilters {
   page?: number;
@@ -53,7 +53,7 @@ export async function getPapers(
       };
     }
 
-    const data = await res.json();
+    const data: PapersData = await res.json();
     return {
       loading: false,
       statusCode: res.status,

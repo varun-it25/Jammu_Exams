@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 function buildCloudinaryPreviewUrl(fileUrl: string): string {
   if (!fileUrl) return "";
@@ -11,6 +12,9 @@ function buildCloudinaryPreviewUrl(fileUrl: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const guard = await requireAdmin();
+    if (guard.response) return guard.response;
+
     const body = (await req.json().catch(() => null)) as Record<
       string,
       unknown

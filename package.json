@@ -9,9 +9,10 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.31",
     "axios": "^1.22.0",
     "better-auth": "^1.7.30",
-    "lucide-react": "^1.93.0",
+    "mongodb": "^7.10.1",
     "next": "16.5.2",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",

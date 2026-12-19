@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { db } from "@/lib/db";
 
 function escapeRegex(value: string) {
@@ -30,6 +30,8 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ collegeCode: string }> }
 ) {
+  await connection();
+
   try {
     const { collegeCode } = await params;
     const { searchParams } = new URL(request.url);

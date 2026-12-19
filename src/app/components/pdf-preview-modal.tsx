@@ -1,8 +1,58 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Paper } from "@/app/types/paper.type";
+
+function CloseIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+function ChevronLeftIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
 
 interface PdfPreviewModalProps {
   papers: Paper[];
@@ -39,16 +89,24 @@ export function PdfPreviewModal({
   }, [isOpen, activeIndex, hasPrev, hasNext, onClose, onChangeIndex]);
 
   useEffect(() => {
-    if (!currentPaper?.file_url) {
-      setImages([]);
-      return;
-    }
-
     let cancelled = false;
-    setLoading(true);
-    setImages([]);
 
-    (async () => {
+    const loadPdf = async () => {
+      // Yield once so state updates happen after the effect body (and after
+      // any rapid paper switch) rather than synchronously during render commit.
+      await Promise.resolve();
+      if (cancelled) return;
+
+      if (!currentPaper?.file_url) {
+        setImages([]);
+        setLoading(false);
+        return;
+      }
+
+      const paper = currentPaper;
+      setLoading(true);
+      setImages([]);
+
       try {
         const pdfjsLib = await import("pdfjs-dist");
         pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
@@ -56,7 +114,7 @@ export function PdfPreviewModal({
           import.meta.url
         ).toString();
 
-        const pdf = await pdfjsLib.getDocument(currentPaper.file_url).promise;
+        const pdf = await pdfjsLib.getDocument({ url: paper.file_url }).promise;
         const rendered: string[] = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -69,19 +127,21 @@ export function PdfPreviewModal({
 
           canvas.width = viewport.width;
           canvas.height = viewport.height;
-          await page.render({ canvasContext: ctx, viewport }).promise;
+          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
           rendered.push(canvas.toDataURL("image/jpeg", 0.92));
         }
 
         if (!cancelled) setImages(rendered);
       } catch {
         if (!cancelled) {
-          setImages(currentPaper.preview_url ? [currentPaper.preview_url] : []);
+          setImages(paper.preview_url ? [paper.preview_url] : []);
         }
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
+    };
+
+    void loadPdf();
 
     return () => {
       cancelled = true;
@@ -93,46 +153,48 @@ export function PdfPreviewModal({
   const title =
     currentPaper.sub_name || currentPaper.sub_code || currentPaper.code || "Paper";
 
+  const metaChipClass =
+    "inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80";
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 flex flex-col overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink/90 backdrop-blur-sm"
       onClick={onClose}
     >
-      {/* Steady Top Summary + Close Bar */}
+      {/* Steady top summary + close bar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="shrink-0 z-20 bg-zinc-950/95 border-b border-white/15 px-4 py-3 text-white"
+        className="z-20 shrink-0 border-b border-white/10 bg-ink/95 px-4 py-3 text-white"
       >
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-sm sm:text-base font-semibold truncate">
-                {title}
-              </h2>
-            </div>
+            <h2 className="truncate text-sm font-semibold tracking-[-0.01rem] sm:text-base">
+              {title}
+            </h2>
 
-            <div className="flex items-center gap-2 flex-wrap text-xs text-zinc-300">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-white/60">
               {currentPaper.semester && (
-                <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200">
-                  Sem {currentPaper.semester}
-                </span>
+                <span className={metaChipClass}>Sem {currentPaper.semester}</span>
               )}
               {currentPaper.exam_type && (
-                <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200">
-                  {currentPaper.exam_type}
-                </span>
+                <span className={metaChipClass}>{currentPaper.exam_type}</span>
               )}
               {currentPaper.included && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">
-                  {currentPaper.included}
+                <span className={metaChipClass}>{currentPaper.included}</span>
+              )}
+              {currentPaper.acd_year && (
+                <span className="ml-1 tabular-nums">
+                  Year: {currentPaper.acd_year}
                 </span>
               )}
-              {currentPaper.acd_year && <span>Year: {currentPaper.acd_year}</span>}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-xs text-zinc-300">
-            <span>
+          <div className="flex shrink-0 items-center gap-2.5 text-xs text-white/60 sm:gap-3">
+            <span className="hidden font-mono tabular-nums sm:inline">
               {activeIndex + 1} / {papers.length}
             </span>
 
@@ -142,7 +204,7 @@ export function PdfPreviewModal({
                 download
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium transition"
+                className="rounded-full bg-primary px-3.5 py-1.5 font-medium text-white transition-colors hover:bg-primary-active"
               >
                 Download
               </a>
@@ -151,16 +213,16 @@ export function PdfPreviewModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
-              className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+              aria-label="Close preview"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Previous PDF */}
+      {/* Previous paper */}
       <button
         type="button"
         onClick={(e) => {
@@ -168,13 +230,13 @@ export function PdfPreviewModal({
           if (hasPrev) onChangeIndex(activeIndex - 1);
         }}
         disabled={!hasPrev}
-        aria-label="Previous PDF"
-        className="fixed left-4 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white disabled:opacity-20 disabled:pointer-events-none transition"
+        aria-label="Previous paper"
+        className="fixed left-3 top-1/2 z-20 -translate-y-1/2 cursor-pointer rounded-full border border-white/10 bg-white/10 p-2.5 text-white backdrop-blur transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:left-5"
       >
-        <ChevronLeft className="w-6 h-6" />
+        <ChevronLeftIcon className="h-6 w-6" />
       </button>
 
-      {/* Next PDF */}
+      {/* Next paper */}
       <button
         type="button"
         onClick={(e) => {
@@ -182,23 +244,37 @@ export function PdfPreviewModal({
           if (hasNext) onChangeIndex(activeIndex + 1);
         }}
         disabled={!hasNext}
-        aria-label="Next PDF"
-        className="fixed right-4 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white disabled:opacity-20 disabled:pointer-events-none transition"
+        aria-label="Next paper"
+        className="fixed right-3 top-1/2 z-20 -translate-y-1/2 cursor-pointer rounded-full border border-white/10 bg-white/10 p-2.5 text-white backdrop-blur transition-colors hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:right-5"
       >
-        <ChevronRight className="w-6 h-6" />
+        <ChevronRightIcon className="h-6 w-6" />
       </button>
 
-      {/* Scrollable Image Stream */}
-      <div
-        className="flex-1 overflow-y-auto"
-        onClick={onClose}
-      >
+      {/* Scrollable page stream */}
+      <div className="flex-1 overflow-y-auto" onClick={onClose}>
         <div
-          className="max-w-3xl mx-auto py-6 px-4 flex flex-col gap-2"
+          className="mx-auto flex max-w-3xl flex-col gap-3 px-4 py-6"
           onClick={(e) => e.stopPropagation()}
         >
           {loading && (
-            <p className="text-center text-sm text-white/70 py-20">Loading...</p>
+            <div className="flex flex-col items-center gap-3 py-24 text-white/70">
+              <span
+                aria-hidden="true"
+                className="h-7 w-7 animate-spin rounded-full border-2 border-white/20 border-t-white"
+              />
+              <p className="text-sm">Rendering pages…</p>
+            </div>
+          )}
+
+          {!loading && images.length === 0 && (
+            <div className="rounded-xl border border-white/10 bg-white/5 px-6 py-14 text-center">
+              <p className="text-sm font-medium text-white">
+                Preview isn&apos;t available for this paper
+              </p>
+              <p className="mt-1 text-xs text-white/60">
+                Use the download button above to open the PDF.
+              </p>
+            </div>
           )}
 
           {!loading &&
@@ -207,7 +283,7 @@ export function PdfPreviewModal({
                 key={idx}
                 src={src}
                 alt=""
-                className="w-full h-auto block select-none bg-white"
+                className="block h-auto w-full select-none rounded-lg bg-white shadow-elevated"
               />
             ))}
         </div>

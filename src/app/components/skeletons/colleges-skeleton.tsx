@@ -1,33 +1,38 @@
 export default function CollegesSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto p-6 animate-pulse">
+    <div
+      className="mx-auto max-w-6xl animate-pulse px-6 py-10 sm:py-14"
+      aria-busy="true"
+      aria-label="Loading colleges"
+    >
       {/* Header & Search Bar Skeleton */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div className="space-y-2">
-          <div className="h-8 w-44 bg-gray-200 dark:bg-gray-800 rounded-md" />
-          <div className="h-4 w-64 bg-gray-200 dark:bg-gray-800 rounded-md" />
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2.5">
+          <div className="ja-skeleton h-3 w-28" />
+          <div className="ja-skeleton h-9 w-44 sm:h-10 sm:w-52" />
+          <div className="ja-skeleton h-4 w-64 sm:w-80" />
         </div>
-        <div className="h-10 w-full sm:w-72 bg-gray-200 dark:bg-gray-800 rounded-lg" />
+        <div className="ja-skeleton h-10 w-full rounded-lg sm:w-72" />
       </div>
 
       {/* Responsive 3-Column Card Grid Skeleton */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <div
             key={n}
-            className="flex flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
+            className="flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-soft"
           >
             {/* Image Banner Placeholder */}
-            <div className="h-40 w-full bg-gray-200 dark:bg-gray-800" />
+            <div className="ja-skeleton h-40 w-full rounded-none" />
 
             {/* Card Body Placeholder */}
-            <div className="p-5 space-y-3 flex-1">
+            <div className="flex-1 space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <div className="h-5 w-16 bg-gray-200 dark:bg-gray-800 rounded-full" />
-                <div className="h-4 w-24 bg-gray-200 dark:bg-gray-800 rounded" />
+                <div className="ja-skeleton h-5 w-16 rounded-full" />
+                <div className="ja-skeleton h-4 w-24" />
               </div>
-              <div className="h-6 w-4/5 bg-gray-200 dark:bg-gray-800 rounded" />
-              <div className="h-4 w-1/2 bg-gray-200 dark:bg-gray-800 rounded" />
+              <div className="ja-skeleton h-5 w-4/5" />
+              <div className="ja-skeleton h-4 w-1/2" />
             </div>
           </div>
         ))}

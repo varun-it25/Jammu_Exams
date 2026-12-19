@@ -62,39 +62,27 @@ const METRIC_META: Record<
   {
     label: string;
     totalLabel: string;
-    barClass: string;
-    badgeClass: string;
-    accentText: string;
+    dot: string;
   }
 > = {
   papers: {
     label: "Papers",
-    totalLabel: "Total Papers",
-    barClass: "bg-blue-600 dark:bg-blue-500",
-    badgeClass:
-      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-800/70",
-    accentText: "text-blue-600 dark:text-blue-400",
+    totalLabel: "Total papers",
+    dot: "bg-sticker-sky",
   },
   downloads: {
     label: "Downloads",
-    totalLabel: "Total Downloads",
-    barClass: "bg-emerald-600 dark:bg-emerald-500",
-    badgeClass:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/70",
-    accentText: "text-emerald-600 dark:text-emerald-400",
+    totalLabel: "Total downloads",
+    dot: "bg-sticker-green",
   },
   views: {
     label: "Views",
-    totalLabel: "Total Views",
-    barClass: "bg-violet-600 dark:bg-violet-500",
-    badgeClass:
-      "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/70 dark:text-violet-300 dark:border-violet-800/70",
-    accentText: "text-violet-600 dark:text-violet-400",
+    totalLabel: "Total views",
+    dot: "bg-sticker-purple",
   },
 };
 
 function mergeEntities(
-  metric: MetricKey,
   papersList: RawEntityItem[] = [],
   downloadsList: RawEntityItem[] = [],
   viewsList: RawEntityItem[] = [],
@@ -138,7 +126,7 @@ function mergeEntities(
   ingest(downloadsList, "downloads");
   ingest(viewsList, "views");
 
-  return Array.from(map.values()).sort((a, b) => b[metric] - a[metric]);
+  return Array.from(map.values());
 }
 
 function normalizeBucketMap(
@@ -172,19 +160,19 @@ function BreakdownCard({
   const meta = METRIC_META[metric];
 
   return (
-    <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-2 mb-4">
+    <section className="ja-card p-5">
+      <div className="mb-4 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+          <h3 className="text-base font-semibold tracking-[-0.015rem] text-ink">
             {title}
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            {subtitle}
-          </p>
+          <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
         </div>
-        <span
-          className={`px-2.5 py-1 text-xs font-medium rounded-full border ${meta.badgeClass}`}
-        >
+        <span className="ja-badge shrink-0">
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${meta.dot}`}
+          />
           {meta.label}
         </span>
       </div>
@@ -198,21 +186,21 @@ function BreakdownCard({
               : "0.0";
 
           return (
-            <div key={entry.key} className="space-y-1">
-              <div className="flex items-center justify-between text-xs gap-2">
-                <span className="font-medium text-gray-800 dark:text-gray-200 truncate">
+            <div key={entry.key} className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-medium text-ink-secondary">
                   {entry.label}
                 </span>
-                <span className="text-gray-600 dark:text-gray-400 tabular-nums shrink-0">
-                  <strong className="text-gray-900 dark:text-white font-semibold">
+                <span className="shrink-0 tabular-nums text-ink-muted">
+                  <strong className="font-semibold text-ink">
                     {entry.value.toLocaleString()}
                   </strong>{" "}
-                  <span className="text-[11px] text-gray-400">({share}%)</span>
+                  <span className="text-[11px] text-ink-faint">({share}%)</span>
                 </span>
               </div>
-              <div className="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline/60">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${meta.barClass}`}
+                  className="h-full rounded-full bg-primary transition-all duration-300"
                   style={{ width: `${entry.value > 0 ? Math.max(pct, 3) : 0}%` }}
                 />
               </div>
@@ -245,53 +233,57 @@ function EntityTableCard({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (item) =>
-        item.code.toLowerCase().includes(q) ||
-        item.name.toLowerCase().includes(q) ||
-        item.nicName.toLowerCase().includes(q)
+    const matchesQuery = (item: EntityBreakdownItem) =>
+      item.code.toLowerCase().includes(q) ||
+      item.name.toLowerCase().includes(q) ||
+      item.nicName.toLowerCase().includes(q);
+
+    const searched = q ? items.filter(matchesQuery) : items;
+    return [...searched].sort(
+      (a, b) => b[activeMetric] - a[activeMetric]
     );
-  }, [items, query]);
+  }, [items, query, activeMetric]);
 
   return (
-    <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <section className="ja-card flex flex-col p-5">
+      <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
+          <h3 className="text-base font-semibold tracking-[-0.015rem] text-ink">
             {title}
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Sorted by {METRIC_META[activeMetric].label.toLowerCase()} (high to low)
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Sorted by {METRIC_META[activeMetric].label.toLowerCase()} (high to
+            low)
           </p>
         </div>
 
         <input
-          type="text"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
-          className="w-full sm:w-56 px-3 py-1.5 text-xs rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          aria-label={searchPlaceholder}
+          className="ja-input w-full sm:w-56"
         />
       </div>
 
-      <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-gray-100 dark:border-gray-800">
-        <table className="w-full text-left border-collapse text-xs">
-          <thead className="sticky top-0 bg-gray-50 dark:bg-gray-800/90 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
+      <div className="max-h-96 overflow-y-auto overflow-x-auto rounded-lg border border-hairline">
+        <table className="w-full border-collapse text-left text-xs">
+          <thead className="sticky top-0 border-b border-hairline bg-canvas-soft/95 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-faint backdrop-blur">
             <tr>
-              <th className="py-2.5 px-3 font-semibold">{codeHeader}</th>
-              <th className="py-2.5 px-3 font-semibold">{nameHeader}</th>
-              <th className="py-2.5 px-3 font-semibold text-right">Papers</th>
-              <th className="py-2.5 px-3 font-semibold text-right">Downloads</th>
-              <th className="py-2.5 px-3 font-semibold text-right">Views</th>
+              <th className="px-3 py-2.5">{codeHeader}</th>
+              <th className="px-3 py-2.5">{nameHeader}</th>
+              <th className="px-3 py-2.5 text-right">Papers</th>
+              <th className="px-3 py-2.5 text-right">Downloads</th>
+              <th className="px-3 py-2.5 text-right">Views</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          <tbody className="divide-y divide-hairline">
             {filtered.length === 0 ? (
               <tr>
                 <td
                   colSpan={5}
-                  className="py-8 px-3 text-center text-gray-500 dark:text-gray-400"
+                  className="px-3 py-10 text-center text-sm text-ink-muted"
                 >
                   No matching records found.
                 </td>
@@ -300,44 +292,42 @@ function EntityTableCard({
               filtered.map((row) => (
                 <tr
                   key={`${row.code}-${row.name}`}
-                  className="hover:bg-gray-50/80 dark:hover:bg-gray-800/40 transition"
+                  className="transition-colors hover:bg-canvas-soft/70"
                 >
-                  <td className="py-2.5 px-3 font-mono font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-ink-muted">
                     {row.code}
                   </td>
-                  <td className="py-2.5 px-3">
-                    <div className="font-medium text-gray-900 dark:text-gray-100">
-                      {row.name}
-                    </div>
+                  <td className="px-3 py-2.5">
+                    <div className="font-medium text-ink">{row.name}</div>
                     {row.nicName && (
-                      <div className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <div className="mt-0.5 text-[11px] text-ink-faint">
                         {row.nicName}
                       </div>
                     )}
                   </td>
                   <td
-                    className={`py-2.5 px-3 text-right tabular-nums ${
+                    className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "papers"
-                        ? "font-bold text-blue-600 dark:text-blue-400"
-                        : "text-gray-700 dark:text-gray-300"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.papers.toLocaleString()}
                   </td>
                   <td
-                    className={`py-2.5 px-3 text-right tabular-nums ${
+                    className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "downloads"
-                        ? "font-bold text-emerald-600 dark:text-emerald-400"
-                        : "text-gray-700 dark:text-gray-300"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.downloads.toLocaleString()}
                   </td>
                   <td
-                    className={`py-2.5 px-3 text-right tabular-nums ${
+                    className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "views"
-                        ? "font-bold text-violet-600 dark:text-violet-400"
-                        : "text-gray-700 dark:text-gray-300"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.views.toLocaleString()}
@@ -359,9 +349,6 @@ export default function AdminAnalytics() {
   const [error, setError] = useState<string | null>(null);
 
   const loadAnalytics = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
     try {
       const [papersRes, downloadsRes, viewsRes] = await Promise.all([
         fetch("/api/analytics/papers", { cache: "no-store" }),
@@ -392,6 +379,7 @@ export default function AdminAnalytics() {
         viewsRes.json(),
       ]);
 
+      setError(null);
       setData({
         totals: {
           papers: Number(papersJson.total_papers ?? 0),
@@ -399,7 +387,6 @@ export default function AdminAnalytics() {
           views: Number(viewsJson.total_views ?? 0),
         },
         universities: mergeEntities(
-          activeMetric,
           papersJson.universities,
           downloadsJson.universities,
           viewsJson.universities,
@@ -408,7 +395,6 @@ export default function AdminAnalytics() {
           "uni_nic_name"
         ),
         colleges: mergeEntities(
-          activeMetric,
           papersJson.colleges,
           downloadsJson.colleges,
           viewsJson.colleges,
@@ -417,7 +403,6 @@ export default function AdminAnalytics() {
           "col_nic_name"
         ),
         subjects: mergeEntities(
-          activeMetric,
           papersJson.subjects,
           downloadsJson.subjects,
           viewsJson.subjects,
@@ -456,29 +441,48 @@ export default function AdminAnalytics() {
     } finally {
       setLoading(false);
     }
-  }, [activeMetric]);
+  }, []);
+
+  const retryLoad = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    void loadAnalytics();
+  }, [loadAnalytics]);
 
   useEffect(() => {
-    loadAnalytics();
+    queueMicrotask(() => {
+      void loadAnalytics();
+    });
   }, [loadAnalytics]);
 
   if (loading) {
     return (
-      <div className="space-y-6 mt-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="space-y-6" aria-busy="true" aria-label="Loading analytics">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-28 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 animate-pulse"
-            />
+            <div key={n} className="ja-card animate-pulse space-y-4 p-5">
+              <div className="ja-skeleton h-3 w-24" />
+              <div className="ja-skeleton h-8 w-28" />
+            </div>
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {[1, 2, 3, 4].map((n) => (
-            <div
-              key={n}
-              className="h-64 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 animate-pulse"
-            />
+            <div key={n} className="ja-card animate-pulse space-y-4 p-5">
+              <div className="ja-skeleton h-4 w-40" />
+              {[1, 2, 3].map((row) => (
+                <div key={row} className="space-y-1.5">
+                  <div className="ja-skeleton h-3 w-full" />
+                  <div className="ja-skeleton h-1.5 w-full" />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="ja-card animate-pulse space-y-4 p-5">
+          <div className="ja-skeleton h-4 w-32" />
+          {[1, 2, 3, 4].map((row) => (
+            <div key={row} className="ja-skeleton h-8 w-full" />
           ))}
         </div>
       </div>
@@ -487,16 +491,33 @@ export default function AdminAnalytics() {
 
   if (error || !data) {
     return (
-      <div className="mt-6 rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-6 text-center space-y-3">
-        <p className="text-sm font-medium text-red-700 dark:text-red-400">
-          {error || "Unable to load analytics."}
-        </p>
-        <button
-          type="button"
-          onClick={loadAnalytics}
-          className="px-4 py-2 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition cursor-pointer"
+      <div className="ja-card flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-danger-soft text-danger"
         >
-          Retry
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+            />
+          </svg>
+        </span>
+        <p className="text-base font-semibold text-ink">
+          Unable to load analytics
+        </p>
+        <p className="max-w-md text-sm leading-6 text-ink-muted">
+          {error || "Something went wrong while fetching analytics data."}
+        </p>
+        <button type="button" onClick={retryLoad} className="ja-btn-primary mt-2">
+          Try again
         </button>
       </div>
     );
@@ -529,9 +550,9 @@ export default function AdminAnalytics() {
   }));
 
   return (
-    <div className="mt-6 space-y-6">
-      {/* Top KPI Cards + Metric Switcher */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="space-y-6">
+      {/* KPI cards + metric switcher */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {(["papers", "downloads", "views"] as MetricKey[]).map((key) => {
           const isSelected = activeMetric === key;
           const meta = METRIC_META[key];
@@ -541,25 +562,32 @@ export default function AdminAnalytics() {
               key={key}
               type="button"
               onClick={() => setActiveMetric(key)}
-              className={`text-left rounded-2xl border p-5 transition cursor-pointer ${
+              aria-pressed={isSelected}
+              className={`cursor-pointer rounded-xl border bg-surface p-5 text-left transition-all ${
                 isSelected
-                  ? "border-blue-600 dark:border-blue-500 bg-white dark:bg-gray-900 ring-2 ring-blue-500/20 shadow-sm"
-                  : "border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/70 hover:border-gray-300 dark:hover:border-gray-700"
+                  ? "border-primary/50 shadow-soft ring-2 ring-primary/15"
+                  : "border-hairline shadow-soft hover:border-ink-faint/40 hover:shadow-elevated"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.125px] text-ink-muted">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${meta.dot}`}
+                  />
                   {meta.totalLabel}
                 </span>
                 <span
-                  className={`px-2 py-0.5 text-[11px] font-medium rounded-full border ${meta.badgeClass}`}
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                    isSelected
+                      ? "border-primary/20 bg-primary/10 text-primary"
+                      : "border-hairline bg-canvas-soft text-ink-muted"
+                  }`}
                 >
-                  {isSelected ? "Active View" : meta.label}
+                  {isSelected ? "Active view" : meta.label}
                 </span>
               </div>
-              <div
-                className={`mt-2 text-3xl font-bold tabular-nums ${meta.accentText}`}
-              >
+              <div className="mt-2.5 text-3xl font-bold tracking-[-0.045rem] text-ink tabular-nums">
                 {data.totals[key].toLocaleString()}
               </div>
             </button>
@@ -567,8 +595,8 @@ export default function AdminAnalytics() {
         })}
       </div>
 
-      {/* Dimension Breakdowns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Dimension breakdowns */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <BreakdownCard
           title="Academic Year Breakdown"
           subtitle="Distribution across 2022–2027"
@@ -602,7 +630,7 @@ export default function AdminAnalytics() {
         />
       </div>
 
-      {/* Entity Breakdowns (Stacked flex-col) */}
+      {/* Entity breakdowns */}
       <div className="flex flex-col gap-6">
         <EntityTableCard
           title="Universities"
