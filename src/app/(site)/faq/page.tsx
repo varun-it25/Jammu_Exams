@@ -58,10 +58,10 @@ export default function FaqPage() {
         <span className="inline-flex items-center rounded-full border border-hairline bg-surface px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.125px] text-primary">
           FAQ
         </span>
-        <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-[-0.06rem] text-ink sm:text-5xl sm:tracking-[-0.09rem]">
+        <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-[-0.06rem] text-black sm:text-5xl sm:tracking-[-0.09rem]">
           Questions, answered.
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-ink-secondary sm:text-lg">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-black-secondary sm:text-lg">
           Everything you need to know about finding, previewing, and
           downloading papers from the archive.
         </p>
@@ -75,16 +75,16 @@ export default function FaqPage() {
               className="group border-b border-hairline last:border-b-0"
               open={index === 0}
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-medium text-ink marker:hidden hover:bg-canvas-soft/70 sm:px-6">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-medium text-black marker:hidden hover:bg-canvas-soft/70 sm:px-6">
                 <span>{item.question}</span>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 text-lg leading-none text-ink-faint transition-transform group-open:rotate-45"
+                  className="shrink-0 text-lg leading-none text-black-faint transition-transform group-open:rotate-45"
                 >
                   +
                 </span>
               </summary>
-              <div className="px-5 pb-5 text-sm leading-6 text-ink-secondary sm:px-6">
+              <div className="px-5 pb-5 text-sm leading-6 text-black-secondary sm:px-6">
                 {item.answer}
               </div>
             </details>
@@ -93,10 +93,10 @@ export default function FaqPage() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-hairline bg-surface p-6 shadow-soft sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-base font-semibold text-ink">
+            <h2 className="text-base font-semibold text-black">
               Still have a question?
             </h2>
-            <p className="mt-1 text-sm text-ink-secondary">
+            <p className="mt-1 text-sm text-black-secondary">
               Try the archive directly, or read a little more about how it is
               organised.
             </p>
@@ -111,7 +111,7 @@ export default function FaqPage() {
             </Link>
             <Link
               href="/about"
-              className="inline-flex items-center rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-medium text-ink shadow-soft transition-colors hover:bg-canvas-soft"
+              className="inline-flex items-center rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-medium text-black shadow-soft transition-colors hover:bg-canvas-soft"
             >
               About the archive
             </Link>

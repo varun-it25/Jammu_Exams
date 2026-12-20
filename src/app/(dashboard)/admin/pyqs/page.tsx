@@ -558,26 +558,26 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
                         <p className="ja-eyebrow">Administration</p>
-                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">
+                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-black sm:text-3xl">
                             Question Papers
                         </h1>
-                        <p className="text-sm text-ink-muted mt-1">
+                        <p className="text-sm text-black-muted mt-1">
                             {papers.length} {papers.length === 1 ? 'paper' : 'papers'} in{' '}
-                            <span className="font-medium text-ink-secondary">
+                            <span className="font-medium text-black-secondary">
                                 {activeCollege?.nic_name || activeCollege?.name || selectedCollege || '—'}
                             </span>
                             {selectedCollege && (
-                                <span className="font-mono text-xs text-ink-faint ml-1">
+                                <span className="font-mono text-xs text-black-faint ml-1">
                                     ({selectedCollege})
                                 </span>
                             )}
                             {activeUniversity && (
-                                <span className="text-ink-faint">
+                                <span className="text-black-faint">
                                     {' '}· {activeUniversity.nic_name || activeUniversity.name}
                                 </span>
                             )}
                             {hasActiveFilters && (
-                                <span className="ml-1.5 text-ink-secondary font-medium">
+                                <span className="ml-1.5 text-black-secondary font-medium">
                                     · Showing {filteredPapers.length}
                                 </span>
                             )}
@@ -610,7 +610,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                         <button
                             type="button"
                             onClick={() => setSuccessMessage('')}
-                            className="text-xs font-medium text-ink-muted hover:text-ink underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-black-muted hover:text-black underline shrink-0 cursor-pointer"
                         >
                             Dismiss
                         </button>
@@ -726,7 +726,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-xs font-medium text-ink-muted hover:text-ink underline cursor-pointer"
+                                className="text-xs font-medium text-black-muted hover:text-black underline cursor-pointer"
                             >
                                 Clear all filters
                             </button>
@@ -756,10 +756,10 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                     </div>
                 ) : filteredPapers.length === 0 ? (
                     <div className="ja-card p-12 text-center">
-                        <p className="text-base font-semibold text-ink mb-1">
+                        <p className="text-base font-semibold text-black mb-1">
                             No papers found
                         </p>
-                        <p className="text-sm text-ink-muted mb-5">
+                        <p className="text-sm text-black-muted mb-5">
                             {papers.length === 0
                                 ? 'No papers available for this college yet.'
                                 : 'Try adjusting your search or filter selections.'}
@@ -796,7 +796,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                             return (
                                 <div
                                     key={key}
-                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-ink-faint/40 hover:shadow-elevated"
+                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-black-faint/40 hover:shadow-elevated"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2 mb-3">
@@ -808,15 +808,15 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                             </span>
                                         </div>
 
-                                        <h2 className="font-semibold text-base text-ink leading-snug">
+                                        <h2 className="font-semibold text-base text-black leading-snug">
                                             {subjectTitle}
                                         </h2>
-                                        <p className="text-xs font-mono text-ink-muted mt-1 truncate">
+                                        <p className="text-xs font-mono text-black-muted mt-1 truncate">
                                             {paper.sub_code} · {college?.nic_name || paper.col_code}
                                             {university ? ` · ${university.nic_name || university.code}` : effectiveUniCode ? ` · ${effectiveUniCode}` : ''}
                                         </p>
 
-                                        <div className="flex items-center gap-3 text-xs text-ink-muted mt-2.5">
+                                        <div className="flex items-center gap-3 text-xs text-black-muted mt-2.5">
                                             <span>Views: {paper.views ?? 0}</span>
                                             <span>Downloads: {paper.downloads ?? 0}</span>
                                             {paper.file_url && (
@@ -835,12 +835,12 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                                     <div className="border-t border-hairline pt-3.5 flex items-center justify-between gap-3">
                                         <div className="flex flex-wrap gap-1.5 min-w-0">
                                             {paper.included && (
-                                                <span className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-muted">
+                                                <span className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-black-muted">
                                                     {paper.included}
                                                 </span>
                                             )}
                                             {paper.exam_type && (
-                                                <span className="text-[11px] font-medium uppercase px-2 py-0.5 rounded-md border border-hairline text-ink-muted">
+                                                <span className="text-[11px] font-medium uppercase px-2 py-0.5 rounded-md border border-hairline text-black-muted">
                                                     {paper.exam_type}
                                                 </span>
                                             )}
@@ -874,7 +874,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
             {/* Create / Edit Paper Modal */}
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
                     onClick={closeModal}
                 >
                     <div
@@ -882,7 +882,7 @@ const Papers = ({ apiBaseUrl = '', defaultCollegeCode = '' }: PapersProps) => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
-                            <h2 className="text-lg font-bold text-ink">
+                            <h2 className="text-lg font-bold text-black">
                                 {editingPaper
                                     ? `Edit Paper (${editingPaper.code})`
                                     : 'Add New Paper'}

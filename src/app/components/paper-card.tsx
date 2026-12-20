@@ -69,7 +69,7 @@ export function PaperCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="break-words px-2 text-center font-mono text-[11px] font-semibold text-ink-muted">
+          <span className="break-words px-2 text-center font-mono text-[11px] font-semibold text-black-muted">
             {paperCode}
           </span>
         )}
@@ -81,23 +81,23 @@ export function PaperCard({
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {paper.semester && (
-                <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-black-secondary">
                   Sem {paper.semester}
                 </span>
               )}
 
               {paper.exam_type && (
-                <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-black-secondary">
                   {paper.exam_type}
                 </span>
               )}
 
               {paper.included && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-medium text-black-secondary">
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 rounded-full ${
-                      categoryDot ?? "bg-ink-faint"
+                      categoryDot ?? "bg-black-faint"
                     }`}
                   />
                   {paper.included}
@@ -106,7 +106,7 @@ export function PaperCard({
             </div>
 
             {paper.acd_year && (
-              <span className="shrink-0 text-xs font-medium tabular-nums text-ink-muted">
+              <span className="shrink-0 text-xs font-medium tabular-nums text-black-muted">
                 {paper.acd_year}
               </span>
             )}
@@ -115,12 +115,12 @@ export function PaperCard({
           <div className="min-w-0">
             <h3
               title={paperTitle}
-              className="truncate text-sm font-semibold tracking-[-0.01rem] text-ink sm:text-base"
+              className="truncate text-sm font-semibold tracking-[-0.01rem] text-black sm:text-base"
             >
               {paperTitle}
             </h3>
             {showSubtitle && (
-              <p className="truncate font-mono text-[11px] text-ink-faint">
+              <p className="truncate font-mono text-[11px] text-black-faint">
                 {paper.sub_code}
                 {paper.code && paper.code !== paper.sub_code
                   ? ` · ${paper.code}`
@@ -138,7 +138,7 @@ export function PaperCard({
               e.stopPropagation();
               onView(paper);
             }}
-            className="flex-1 cursor-pointer rounded-lg border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-canvas-soft hover:text-ink sm:py-1.5"
+            className="flex-1 cursor-pointer rounded-lg border border-hairline bg-surface px-3 py-2 text-xs font-medium text-black-secondary transition-colors hover:bg-canvas-soft hover:text-black sm:py-1.5"
           >
             View
           </button>
@@ -160,7 +160,7 @@ export function PaperCard({
           ) : (
             <span
               aria-disabled="true"
-              className="flex-1 cursor-not-allowed select-none rounded-lg border border-hairline bg-canvas-soft px-3 py-2 text-center text-xs font-medium text-ink-faint sm:py-1.5"
+              className="flex-1 cursor-not-allowed select-none rounded-lg border border-hairline bg-canvas-soft px-3 py-2 text-center text-xs font-medium text-black-faint sm:py-1.5"
             >
               Unavailable
             </span>

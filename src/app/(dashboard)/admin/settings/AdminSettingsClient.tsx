@@ -229,7 +229,7 @@ export default function AdminSettingsClient({
         <div>
           <p className="ja-eyebrow">Administration</p>
           <h1 className="ja-page-title mt-1.5">Settings</h1>
-          <p className="mt-2 text-sm leading-6 text-ink-secondary">
+          <p className="mt-2 text-sm leading-6 text-black-secondary">
             Manage admin account details and avatar image.
           </p>
         </div>
@@ -278,7 +278,7 @@ export default function AdminSettingsClient({
           <button
             type="button"
             onClick={() => setSuccess(null)}
-            className="shrink-0 cursor-pointer text-xs font-medium text-ink-muted underline underline-offset-2 hover:text-ink"
+            className="shrink-0 cursor-pointer text-xs font-medium text-black-muted underline underline-offset-2 hover:text-black"
           >
             Dismiss
           </button>
@@ -289,7 +289,7 @@ export default function AdminSettingsClient({
       <form onSubmit={handleProfileSubmit} className="ja-card overflow-hidden">
         <div className="flex flex-col gap-4 border-b border-hairline p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-sm font-semibold text-ink-secondary">
+            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-sm font-semibold text-black-secondary">
               <span aria-hidden="true">{avatarInitials}</span>
               {profileForm.image_url && (
                 <img
@@ -305,10 +305,10 @@ export default function AdminSettingsClient({
             </span>
 
             <div className="min-w-0">
-              <h2 className="text-base font-semibold tracking-[-0.015rem] text-ink">
+              <h2 className="text-base font-semibold tracking-[-0.015rem] text-black">
                 Admin Account
               </h2>
-              <p className="truncate text-xs text-ink-muted">
+              <p className="truncate text-xs text-black-muted">
                 {profileForm.email || profile?._id
                   ? [
                       profileForm.email,
@@ -417,7 +417,7 @@ export default function AdminSettingsClient({
         </div>
 
         <div className="flex flex-col gap-2 border-t border-hairline bg-canvas-soft/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-ink-faint">
+          <p className="text-xs text-black-faint">
             {profile?.emailVerified !== undefined
               ? profile.emailVerified
                 ? "Email verified"

@@ -46,7 +46,7 @@ export default function DashboardShell({
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-canvas-soft text-ink">
+    <div className="flex min-h-screen w-full bg-canvas-soft text-black">
       <Sidebar
         items={NAV_BY_ROLE[activeSection]}
         panelTitle={activeSection === "admin" ? "Admin Panel" : "User Panel"}

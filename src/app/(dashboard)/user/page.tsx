@@ -87,7 +87,7 @@ export default async function UserPage() {
         <div>
           <p className="ja-eyebrow">Your workspace</p>
           <h1 className="ja-page-title mt-1.5">Welcome back, {firstName}.</h1>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-ink-secondary">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-black-secondary">
             Pick up where you left off — browse papers for your college, check
             your account, or review how the archive is organised.
           </p>
@@ -108,7 +108,7 @@ export default async function UserPage() {
       <section aria-labelledby="quick-links-heading">
         <h2
           id="quick-links-heading"
-          className="mb-3 text-base font-semibold tracking-[-0.015rem] text-ink"
+          className="mb-3 text-base font-semibold tracking-[-0.015rem] text-black"
         >
           Jump back in
         </h2>
@@ -118,7 +118,7 @@ export default async function UserPage() {
             <Link
               key={link.href}
               href={link.href}
-              className="group flex flex-col justify-between gap-6 rounded-xl border border-hairline bg-surface p-6 shadow-soft transition-all duration-200 hover:border-ink-faint/40 hover:shadow-elevated"
+              className="group flex flex-col justify-between gap-6 rounded-xl border border-hairline bg-surface p-6 shadow-soft transition-all duration-200 hover:border-black-faint/40 hover:shadow-elevated"
             >
               <div>
                 <span
@@ -127,10 +127,10 @@ export default async function UserPage() {
                 >
                   <span className="h-2.5 w-2.5 rounded-full bg-white/85" />
                 </span>
-                <h3 className="mt-5 text-lg font-semibold tracking-[-0.015rem] text-ink">
+                <h3 className="mt-5 text-lg font-semibold tracking-[-0.015rem] text-black">
                   {link.title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-ink-secondary">
+                <p className="mt-2 text-sm leading-6 text-black-secondary">
                   {link.description}
                 </p>
               </div>
@@ -155,11 +155,11 @@ export default async function UserPage() {
           <p className="ja-eyebrow">Quick start</p>
           <h2
             id="getting-started-heading"
-            className="mt-1.5 text-xl font-bold tracking-[-0.025rem] text-ink"
+            className="mt-1.5 text-xl font-bold tracking-[-0.025rem] text-black"
           >
             Getting started
           </h2>
-          <p className="mt-1.5 text-sm leading-6 text-ink-muted">
+          <p className="mt-1.5 text-sm leading-6 text-black-muted">
             Three steps from opening the archive to saving a paper.
           </p>
 
@@ -168,15 +168,15 @@ export default async function UserPage() {
               <li key={step.number} className="flex gap-4">
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas-soft font-mono text-xs font-semibold text-ink-secondary"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas-soft font-mono text-xs font-semibold text-black-secondary"
                 >
                   {step.number}
                 </span>
                 <div>
-                  <h3 className="text-sm font-semibold text-ink">
+                  <h3 className="text-sm font-semibold text-black">
                     {step.title}
                   </h3>
-                  <p className="mt-1 text-sm leading-6 text-ink-secondary">
+                  <p className="mt-1 text-sm leading-6 text-black-secondary">
                     {step.text}
                   </p>
                 </div>
@@ -199,7 +199,7 @@ export default async function UserPage() {
           <p className="ja-eyebrow">Account</p>
           <h2
             id="account-heading"
-            className="mt-1.5 text-xl font-bold tracking-[-0.025rem] text-ink"
+            className="mt-1.5 text-xl font-bold tracking-[-0.025rem] text-black"
           >
             Your details
           </h2>
@@ -207,15 +207,15 @@ export default async function UserPage() {
           <div className="mt-5 flex items-center gap-3.5">
             <span
               aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-base font-semibold text-canvas"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black text-base font-semibold text-canvas"
             >
               {initial}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">
+              <p className="truncate text-sm font-semibold text-black">
                 {user.name || "Unnamed user"}
               </p>
-              <p className="truncate text-xs text-ink-muted">
+              <p className="truncate text-xs text-black-muted">
                 {user.email}
               </p>
             </div>
@@ -230,7 +230,7 @@ export default async function UserPage() {
             </div>
             <div>
               <dt className="ja-eyebrow">Member since</dt>
-              <dd className="mt-1.5 font-medium text-ink">
+              <dd className="mt-1.5 font-medium text-black">
                 {joined ?? "—"}
               </dd>
             </div>

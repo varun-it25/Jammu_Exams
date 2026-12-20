@@ -222,12 +222,12 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
     const dropzoneClasses = [
       "flex min-h-20 w-full cursor-pointer items-center justify-between gap-3 rounded-lg border-2 border-dashed px-3 py-2.5 text-xs transition-colors",
       isDragActive
-        ? "border-primary bg-primary/5 text-ink"
+        ? "border-primary bg-primary/5 text-black"
         : uploadError
           ? "border-danger-border bg-danger-soft"
           : previewUrl || value
             ? "border-hairline bg-canvas-soft/70"
-            : "border-hairline bg-surface hover:border-ink-faint/60 hover:bg-canvas-soft/60",
+            : "border-hairline bg-surface hover:border-black-faint/60 hover:bg-canvas-soft/60",
       uploading ? "cursor-wait opacity-60" : "",
     ]
       .filter(Boolean)
@@ -279,7 +279,7 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
 
             <div className="min-w-0">
               {uploading ? (
-                <p className="flex items-center gap-2 font-medium text-ink-secondary">
+                <p className="flex items-center gap-2 font-medium text-black-secondary">
                   <span
                     aria-hidden="true"
                     className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-primary"
@@ -287,11 +287,11 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
                   Uploading to Cloudinary…
                 </p>
               ) : imageFile ? (
-                <p className="truncate font-medium text-ink-secondary">
-                  {imageFile.name} <span className="text-ink-faint">(Ready)</span>
+                <p className="truncate font-medium text-black-secondary">
+                  {imageFile.name} <span className="text-black-faint">(Ready)</span>
                 </p>
               ) : value ? (
-                <p className="flex items-center gap-1.5 font-medium text-ink-secondary">
+                <p className="flex items-center gap-1.5 font-medium text-black-secondary">
                   <span
                     aria-hidden="true"
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-sticker-green"
@@ -299,9 +299,9 @@ export const ImageUploader = forwardRef<ImageUploaderHandle, ImageUploaderProps>
                   Image is added
                 </p>
               ) : isDragActive ? (
-                <p className="font-medium text-ink">Drop the file here…</p>
+                <p className="font-medium text-black">Drop the file here…</p>
               ) : (
-                <p className="text-ink-muted">
+                <p className="text-black-muted">
                   Drag &amp; drop a file here, or{" "}
                   <span className="font-semibold text-primary underline">
                     Browse

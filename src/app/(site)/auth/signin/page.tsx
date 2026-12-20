@@ -47,7 +47,7 @@ export default function SignInPage() {
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas-soft p-4">
         <div
           role="status"
-          className="flex items-center gap-2.5 text-sm text-ink-muted"
+          className="flex items-center gap-2.5 text-sm text-black-muted"
         >
           <span
             aria-hidden="true"
@@ -65,17 +65,17 @@ export default function SignInPage() {
         <div className="rounded-xl border border-hairline bg-surface p-6 shadow-soft sm:p-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-2 text-sm font-medium text-black-muted transition-colors hover:text-black"
           >
             <span aria-hidden="true">←</span>
             Jammu Archive
           </Link>
 
           <p className="ja-eyebrow mt-6">Account</p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.03rem] text-ink">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.03rem] text-black">
             Welcome back
           </h1>
-          <p className="mt-1.5 text-sm text-ink-secondary">
+          <p className="mt-1.5 text-sm text-black-secondary">
             Sign in to open your dashboard.
           </p>
 
@@ -129,7 +129,7 @@ export default function SignInPage() {
             </button>
           </form>
 
-          <p className="mt-6 border-t border-hairline pt-5 text-sm text-ink-secondary">
+          <p className="mt-6 border-t border-hairline pt-5 text-sm text-black-secondary">
             Don&apos;t have an account?{" "}
             <Link
               href="/auth/signup"
@@ -140,9 +140,9 @@ export default function SignInPage() {
           </p>
         </div>
 
-        <p className="mt-4 text-center text-xs text-ink-faint">
+        <p className="mt-4 text-center text-xs text-black-faint">
           Just here for papers?{" "}
-          <Link href="/pyq" className="text-ink-muted underline hover:text-ink">
+          <Link href="/pyq" className="text-black-muted underline hover:text-black">
             Browse without signing in
           </Link>
         </p>

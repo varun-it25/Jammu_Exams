@@ -46,11 +46,11 @@ export default function Sidebar({
         <Link
           href="/"
           onClick={() => setIsOpen(false)}
-          className="flex items-center gap-2 text-sm font-bold tracking-tight text-ink"
+          className="flex items-center gap-2 text-sm font-bold tracking-tight text-black"
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-[11px] font-bold text-canvas"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-black text-[11px] font-bold text-canvas"
           >
             JA
           </span>
@@ -99,8 +99,8 @@ export default function Sidebar({
               aria-current={isActive ? "page" : undefined}
               className={`relative flex items-center rounded-lg px-3 py-2 text-sm transition-colors ${
                 isActive
-                  ? "bg-canvas-soft font-medium text-ink"
-                  : "text-ink-secondary hover:bg-canvas-soft hover:text-ink"
+                  ? "bg-canvas-soft font-medium text-black"
+                  : "text-black-secondary hover:bg-canvas-soft hover:text-black"
               }`}
             >
               {isActive && (
@@ -120,13 +120,13 @@ export default function Sidebar({
         <div className="flex items-center gap-2.5 rounded-lg px-2 py-2">
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-canvas"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black text-xs font-semibold text-canvas"
           >
             {getInitial(userName)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-ink">{userName}</p>
-            <p className="truncate text-xs capitalize text-ink-faint">
+            <p className="truncate text-sm font-medium text-black">{userName}</p>
+            <p className="truncate text-xs capitalize text-black-faint">
               {userRole}
             </p>
           </div>
@@ -135,7 +135,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onSignOut}
-          className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger"
+          className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-black-muted transition-colors hover:bg-danger-soft hover:text-danger"
         >
           <svg
             className="h-4 w-4"
@@ -185,10 +185,10 @@ export default function Sidebar({
           </svg>
         </button>
 
-        <span className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ink">
+        <span className="flex items-center gap-2 text-sm font-semibold tracking-tight text-black">
           <span
             aria-hidden="true"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-ink text-[10px] font-bold text-canvas"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-black text-[10px] font-bold text-canvas"
           >
             JA
           </span>
@@ -203,7 +203,7 @@ export default function Sidebar({
       {isOpen && (
         <div
           onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
           aria-hidden="true"
         />
       )}

@@ -163,13 +163,13 @@ export function PdfPreviewModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink/90 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-black/90 backdrop-blur-sm"
       onClick={onClose}
     >
       {/* Steady top summary + close bar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="z-20 shrink-0 border-b border-white/10 bg-ink/95 px-4 py-3 text-white"
+        className="z-20 shrink-0 border-b border-white/10 bg-black/95 px-4 py-3 text-white"
       >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <div className="min-w-0 space-y-1">

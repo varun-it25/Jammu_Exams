@@ -447,15 +447,15 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div>
                         <p className="ja-eyebrow">Administration</p>
-                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">
+                        <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-black sm:text-3xl">
                             Subjects
                         </h1>
-                        <p className="text-sm text-ink-muted mt-1">
+                        <p className="text-sm text-black-muted mt-1">
                             {subjects.length} {subjects.length === 1 ? 'subject' : 'subjects'} ·{' '}
                             {colleges.length} {colleges.length === 1 ? 'college' : 'colleges'} ·{' '}
                             {universities.length} {universities.length === 1 ? 'university' : 'universities'}
                             {hasActiveFilters && (
-                                <span className="ml-1.5 text-ink-secondary font-medium">
+                                <span className="ml-1.5 text-black-secondary font-medium">
                                     · Showing {filteredSubjects.length}
                                 </span>
                             )}
@@ -488,7 +488,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                         <button
                             type="button"
                             onClick={() => setSuccessMessage('')}
-                            className="text-xs font-medium text-ink-muted hover:text-ink underline shrink-0 cursor-pointer"
+                            className="text-xs font-medium text-black-muted hover:text-black underline shrink-0 cursor-pointer"
                         >
                             Dismiss
                         </button>
@@ -587,7 +587,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-xs font-medium text-ink-muted hover:text-ink underline cursor-pointer"
+                                className="text-xs font-medium text-black-muted hover:text-black underline cursor-pointer"
                             >
                                 Clear all filters
                             </button>
@@ -617,10 +617,10 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                     </div>
                 ) : filteredSubjects.length === 0 ? (
                     <div className="ja-card p-12 text-center">
-                        <p className="text-base font-semibold text-ink mb-1">
+                        <p className="text-base font-semibold text-black mb-1">
                             No subjects found
                         </p>
-                        <p className="text-sm text-ink-muted mb-5">
+                        <p className="text-sm text-black-muted mb-5">
                             {subjects.length === 0
                                 ? 'Get started by adding your first subject.'
                                 : 'Try adjusting your search or filter selections.'}
@@ -665,7 +665,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                             return (
                                 <div
                                     key={key}
-                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-ink-faint/40 hover:shadow-elevated"
+                                    className="ja-card group flex flex-col justify-between gap-4 p-5 transition hover:border-black-faint/40 hover:shadow-elevated"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2 mb-3">
@@ -677,21 +677,21 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                             </span>
                                         </div>
 
-                                        <h2 className="font-semibold text-base text-ink leading-snug">
+                                        <h2 className="font-semibold text-base text-black leading-snug">
                                             {subject.name}
                                         </h2>
-                                        <p className="text-xs font-medium text-ink-muted mt-0.5">
+                                        <p className="text-xs font-medium text-black-muted mt-0.5">
                                             {subject.nic_name}
                                         </p>
                                         <p
-                                            className="text-xs text-ink-muted mt-2 truncate"
+                                            className="text-xs text-black-muted mt-2 truncate"
                                             title={collegeLabel}
                                         >
                                             {collegeLabel}
                                         </p>
                                         {universityLabel && (
                                             <p
-                                                className="text-xs text-ink-faint mt-0.5 truncate"
+                                                className="text-xs text-black-faint mt-0.5 truncate"
                                                 title={university ? `${university.name} (${university.code})` : universityLabel}
                                             >
                                                 {universityLabel}
@@ -705,13 +705,13 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                                 activeFlags.map((flag) => (
                                                     <span
                                                         key={flag}
-                                                        className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-muted"
+                                                        className="rounded-md border border-hairline bg-canvas-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.125px] text-black-muted"
                                                     >
                                                         {flag}
                                                     </span>
                                                 ))
                                             ) : (
-                                                <span className="text-xs text-ink-faint">
+                                                <span className="text-xs text-black-faint">
                                                     No course flags
                                                 </span>
                                             )}
@@ -745,7 +745,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
             {/* Create / Edit Subject Modal */}
             {isModalOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
                     onClick={closeModal}
                 >
                     <div
@@ -753,7 +753,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
-                            <h2 className="text-lg font-bold text-ink">
+                            <h2 className="text-lg font-bold text-black">
                                 {editingSubject
                                     ? `Edit Subject (${editingSubject.code})`
                                     : 'Add New Subject'}
@@ -934,7 +934,7 @@ const Subjects = ({ apiBaseUrl = '' }: SubjectsProps) => {
                                                 className={`px-3 py-2 rounded-lg border text-xs font-semibold uppercase transition cursor-pointer ${
                                                     checked
                                                         ? 'bg-primary text-white border-primary shadow-xs'
-                                                        : 'bg-surface text-ink-secondary border-hairline hover:bg-canvas-soft'
+                                                        : 'bg-surface text-black-secondary border-hairline hover:bg-canvas-soft'
                                                 }`}
                                             >
                                                 {key}

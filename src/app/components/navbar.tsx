@@ -37,7 +37,7 @@ export default function Navbar() {
     <>
       <Link
         href="/auth/signin"
-        className="whitespace-nowrap px-3 py-2 text-sm font-medium text-ink-secondary transition-colors hover:text-ink"
+        className="whitespace-nowrap px-3 py-2 text-sm font-medium text-black-secondary transition-colors hover:text-black"
       >
         Sign In
       </Link>
@@ -55,12 +55,12 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 whitespace-nowrap text-lg font-bold tracking-tight text-ink"
+          className="flex items-center gap-2 whitespace-nowrap text-lg font-bold tracking-tight text-black"
           onClick={() => setMenuOpen(false)}
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-canvas"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black text-xs font-bold text-canvas"
           >
             JA
           </span>
@@ -78,8 +78,8 @@ export default function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={`whitespace-nowrap transition-colors ${
                   active
-                    ? "text-ink"
-                    : "text-ink-secondary hover:text-ink"
+                    ? "text-black"
+                    : "text-black-secondary hover:text-black"
                 }`}
               >
                 {item.label}
@@ -98,7 +98,7 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="rounded-md p-2 text-ink-secondary transition-colors hover:bg-canvas-soft md:hidden cursor-pointer"
+          className="rounded-md p-2 text-black-secondary transition-colors hover:bg-canvas-soft md:hidden cursor-pointer"
         >
           {menuOpen ? (
             <svg
@@ -151,8 +151,8 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={`rounded-md px-2 py-2 transition-colors ${
                     active
-                      ? "bg-canvas-soft text-ink"
-                      : "text-ink-secondary hover:bg-canvas-soft hover:text-ink"
+                      ? "bg-canvas-soft text-black"
+                      : "text-black-secondary hover:bg-canvas-soft hover:text-black"
                   }`}
                 >
                   {item.label}
@@ -175,7 +175,7 @@ export default function Navbar() {
                 <Link
                   href="/auth/signin"
                   onClick={() => setMenuOpen(false)}
-                  className="w-full rounded-full border border-hairline bg-surface px-4 py-2.5 text-center text-sm font-medium text-ink"
+                  className="w-full rounded-full border border-hairline bg-surface px-4 py-2.5 text-center text-sm font-medium text-black"
                 >
                   Sign In
                 </Link>

@@ -28,7 +28,7 @@ export function CollegeCard({ college }: CollegeCardProps) {
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-sticker-sky/25 via-surface to-sticker-purple/25 text-2xl font-bold text-ink-secondary">
+          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-sticker-sky/25 via-surface to-sticker-purple/25 text-2xl font-bold text-black-secondary">
             <span aria-hidden="true" className="mr-2 h-2.5 w-2.5 rounded-full bg-sticker-sky" />
             {college.nic_name || college.code}
           </div>
@@ -39,23 +39,23 @@ export function CollegeCard({ college }: CollegeCardProps) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             {college.code && (
-              <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2.5 py-0.5 text-xs font-semibold text-ink-secondary">
+              <span className="inline-flex items-center rounded-full border border-hairline bg-canvas-soft px-2.5 py-0.5 text-xs font-semibold text-black-secondary">
                 {college.code}
               </span>
             )}
             {college.location && (
-              <span className="truncate text-xs text-ink-muted">
+              <span className="truncate text-xs text-black-muted">
                 {college.location}
               </span>
             )}
           </div>
 
-          <h2 className="line-clamp-2 text-lg font-semibold tracking-[-0.015rem] text-ink transition-colors group-hover:text-primary">
+          <h2 className="line-clamp-2 text-lg font-semibold tracking-[-0.015rem] text-black transition-colors group-hover:text-primary">
             {college.name}
           </h2>
 
           {college.nic_name && (
-            <p className="text-sm text-ink-secondary">{college.nic_name}</p>
+            <p className="text-sm text-black-secondary">{college.nic_name}</p>
           )}
         </div>
 

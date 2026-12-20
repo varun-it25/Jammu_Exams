@@ -387,8 +387,8 @@ export default function AdminUniversitiesClient({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="ja-eyebrow">Administration</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">Universities</h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-black sm:text-3xl">Universities</h1>
+            <p className="mt-1 text-sm text-black-muted">
               Manage registered universities, codes, logos, and campus locations.
             </p>
           </div>
@@ -434,13 +434,13 @@ export default function AdminUniversitiesClient({
             placeholder="Search by name, code, short name, location, or year..."
             className="ja-input sm:max-w-md"
           />
-          <div className="text-sm text-ink-muted">
+          <div className="text-sm text-black-muted">
             Showing{" "}
-            <span className="font-semibold text-ink-secondary">
+            <span className="font-semibold text-black-secondary">
               {filteredUniversities.length}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-ink-secondary">
+            <span className="font-semibold text-black-secondary">
               {universities.length}
             </span>{" "}
             universities
@@ -452,7 +452,7 @@ export default function AdminUniversitiesClient({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
+                <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
                   <th className="py-3.5 px-4">University</th>
                   <th className="py-3.5 px-4">Code</th>
                   <th className="py-3.5 px-4">Short Name</th>
@@ -470,7 +470,7 @@ export default function AdminUniversitiesClient({
                           aria-hidden="true"
                           className="h-6 w-6 animate-spin rounded-full border-2 border-hairline border-t-primary"
                         />
-                        <p className="text-sm text-ink-muted">
+                        <p className="text-sm text-black-muted">
                           Loading universities…
                         </p>
                       </div>
@@ -479,10 +479,10 @@ export default function AdminUniversitiesClient({
                 ) : filteredUniversities.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-14 text-center">
-                      <p className="text-sm font-semibold text-ink">
+                      <p className="text-sm font-semibold text-black">
                         No universities found
                       </p>
-                      <p className="mt-1 text-sm text-ink-muted">
+                      <p className="mt-1 text-sm text-black-muted">
                         {search.trim()
                           ? `Nothing matches “${search.trim()}”. Try a different search.`
                           : "Add your first university to start building the archive."}
@@ -507,10 +507,10 @@ export default function AdminUniversitiesClient({
                             }}
                           />
                           <div>
-                            <div className="font-semibold text-ink">
+                            <div className="font-semibold text-black">
                               {uni.name}
                             </div>
-                            <div className="text-xs text-ink-faint font-mono">
+                            <div className="text-xs text-black-faint font-mono">
                               {uni._id}
                             </div>
                           </div>
@@ -526,10 +526,10 @@ export default function AdminUniversitiesClient({
                           {uni.nic_name}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-ink-muted">
+                      <td className="py-3.5 px-4 text-black-muted">
                         {uni.location}
                       </td>
-                      <td className="py-3.5 px-4 text-ink-muted">
+                      <td className="py-3.5 px-4 text-black-muted">
                         {uni.established_at ?? "—"}
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -559,7 +559,7 @@ export default function AdminUniversitiesClient({
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
           <div className="ja-modal max-w-lg">
             <div className="flex items-center justify-between pb-4 border-b border-hairline">
               <h2 className="text-lg font-semibold">
@@ -743,14 +743,14 @@ export default function AdminUniversitiesClient({
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
           <div className="ja-modal max-w-md space-y-4">
-            <h2 className="text-lg font-semibold text-ink">
+            <h2 className="text-lg font-semibold text-black">
               Delete University?
             </h2>
-            <p className="text-sm text-ink-muted">
+            <p className="text-sm text-black-muted">
               Are you sure you want to remove{" "}
-              <span className="font-semibold text-ink">
+              <span className="font-semibold text-black">
                 {deleteTarget.name} ({deleteTarget.nic_name})
               </span>
               ? This action cannot be undone.
