@@ -177,6 +177,40 @@ function PapersContent() {
 
   const inputClass = "ja-input min-w-0";
 
+  const trackPaperEvent = useCallback(
+    (paperId: string, event: "views" | "downloads") => {
+      if (!paperId) return;
+
+      void fetch(`/api/analytics/${event}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paperId }),
+        keepalive: true,
+      }).catch(() => {
+        // Analytics failures should never block viewing or downloading.
+      });
+    },
+    []
+  );
+
+  const handleChangePreviewIndex = useCallback(
+    (nextIndex: number) => {
+      setActivePreviewIndex(nextIndex);
+      const paper = papers[nextIndex];
+      if (paper?._id) {
+        trackPaperEvent(paper._id, "views");
+      }
+    },
+    [papers, trackPaperEvent]
+  );
+
+  const handleDownload = useCallback(
+    (paper: Paper) => {
+      trackPaperEvent(paper._id, "downloads");
+    },
+    [trackPaperEvent]
+  );
+
   if (loading) {
     return (
       <main className="flex min-h-screen flex-col">
@@ -280,6 +314,7 @@ function PapersContent() {
   const handleOpenView = (paper: Paper) => {
     const idx = papers.findIndex((item) => item._id === paper._id);
     setActivePreviewIndex(idx >= 0 ? idx : 0);
+    trackPaperEvent(paper._id, "views");
   };
 
   const resetFilters = () => {
@@ -468,6 +503,7 @@ function PapersContent() {
                   paper={paper}
                   onView={handleOpenView}
                   onClick={() => handleOpenView(paper)}
+                  onDownload={handleDownload}
                 />
               ))}
             </div>
@@ -479,7 +515,8 @@ function PapersContent() {
         papers={papers}
         activeIndex={activePreviewIndex}
         onClose={() => setActivePreviewIndex(null)}
-        onChangeIndex={setActivePreviewIndex}
+        onChangeIndex={handleChangePreviewIndex}
+        onDownload={handleDownload}
       />
       <SiteFooter />
     </main>

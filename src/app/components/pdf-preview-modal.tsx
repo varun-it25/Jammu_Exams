@@ -59,6 +59,7 @@ interface PdfPreviewModalProps {
   activeIndex: number | null;
   onClose: () => void;
   onChangeIndex: (nextIndex: number) => void;
+  onDownload?: (paper: Paper) => void;
 }
 
 export function PdfPreviewModal({
@@ -66,6 +67,7 @@ export function PdfPreviewModal({
   activeIndex,
   onClose,
   onChangeIndex,
+  onDownload,
 }: PdfPreviewModalProps) {
   const [images, setImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -204,6 +206,7 @@ export function PdfPreviewModal({
                 download
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => onDownload?.(currentPaper)}
                 className="rounded-full bg-primary px-3.5 py-1.5 font-medium text-white transition-colors hover:bg-primary-active"
               >
                 Download

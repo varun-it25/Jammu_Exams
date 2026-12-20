@@ -1,4 +1,5 @@
-import { NextResponse, connection } from "next/server";
+import { ObjectId } from "mongodb";
+import { NextResponse, connection, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/api-auth";
 
@@ -42,6 +43,16 @@ async function getCollectionSafe(
     return primaryDocs;
   }
   return db.collection<GenericDoc>(fallbackName).find({}).toArray();
+}
+
+function buildPaperFilter(rawId: string): Record<string, unknown> {
+  const decoded = decodeURIComponent(rawId).trim();
+  if (ObjectId.isValid(decoded) && String(new ObjectId(decoded)) === decoded) {
+    return {
+      $or: [{ _id: new ObjectId(decoded) }, { code: decoded.toUpperCase() }],
+    };
+  }
+  return { code: decoded.toUpperCase() };
 }
 
 export async function GET() {
@@ -183,6 +194,46 @@ export async function GET() {
     console.error("Failed to aggregate views:", error);
     return NextResponse.json(
       { error: "Failed to fetch views analytics" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  await connection();
+
+  try {
+    const body = (await req.json().catch(() => null)) as {
+      paperId?: unknown;
+      id?: unknown;
+    } | null;
+
+    const rawId = String(body?.paperId ?? body?.id ?? "").trim();
+    if (!rawId) {
+      return NextResponse.json(
+        { error: "paperId is required." },
+        { status: 400 }
+      );
+    }
+
+    const paper = await db.collection("papers").findOneAndUpdate(
+      buildPaperFilter(rawId),
+      { $inc: { views: 1 } },
+      { returnDocument: "after", projection: { views: 1 } }
+    );
+
+    if (!paper) {
+      return NextResponse.json({ error: "Paper not found." }, { status: 404 });
+    }
+
+    return NextResponse.json(
+      { views: Number(paper.views ?? 0) },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Failed to record paper view:", error);
+    return NextResponse.json(
+      { error: "Failed to record view." },
       { status: 500 }
     );
   }

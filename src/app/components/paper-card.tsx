@@ -23,6 +23,7 @@ interface PaperCardProps {
   paper: Paper;
   onView: (paper: Paper) => void;
   onClick: () => void;
+  onDownload?: (paper: Paper) => void;
 }
 
 const CATEGORY_DOTS: Record<string, string> = {
@@ -34,7 +35,12 @@ const CATEGORY_DOTS: Record<string, string> = {
   md: "bg-sticker-orange",
 };
 
-export function PaperCard({ paper, onView, onClick }: PaperCardProps) {
+export function PaperCard({
+  paper,
+  onView,
+  onClick,
+  onDownload,
+}: PaperCardProps) {
   const [imgError, setImgError] = useState(false);
 
   const paperCode = paper.sub_code || paper.code || "Paper";
@@ -143,7 +149,10 @@ export function PaperCard({ paper, onView, onClick }: PaperCardProps) {
               download
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDownload?.(paper);
+              }}
               className="flex-1 rounded-lg bg-primary px-3 py-2 text-center text-xs font-medium text-white transition-colors hover:bg-primary-active sm:py-1.5"
             >
               Download
