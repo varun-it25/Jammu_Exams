@@ -132,13 +132,13 @@ export default function LandingPage() {
       {/* Feature cards */}
       <section className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
+          <p className="text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
             Built for exam week
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-black sm:text-4xl sm:tracking-[-0.0625rem]">
+          <h2 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-ink sm:text-4xl sm:tracking-[-0.0625rem]">
             Less hunting. More studying.
           </h2>
-          <p className="mt-3 text-base leading-7 text-black-secondary">
+          <p className="mt-3 text-base leading-7 text-ink-secondary">
             Everything is arranged the way you actually revise: by college and
             paper, with filters that make sense for university exams.
           </p>
@@ -157,14 +157,14 @@ export default function LandingPage() {
                 >
                   <span className="h-2.5 w-2.5 rounded-full bg-white/80" />
                 </span>
-                <span className="font-mono text-xs text-black-faint">
+                <span className="font-mono text-xs text-ink-faint">
                   {feature.marker}
                 </span>
               </div>
-              <h3 className="mt-5 text-lg font-semibold tracking-[-0.015rem] text-black">
+              <h3 className="mt-5 text-lg font-semibold tracking-[-0.015rem] text-ink">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-black-secondary">
+              <p className="mt-2 text-sm leading-6 text-ink-secondary">
                 {feature.description}
               </p>
             </article>
@@ -176,10 +176,10 @@ export default function LandingPage() {
       <section className="border-y border-hairline bg-surface/60">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 sm:py-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
+            <p className="text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
               How it works
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-black sm:text-4xl sm:tracking-[-0.0625rem]">
+            <h2 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-ink sm:text-4xl sm:tracking-[-0.0625rem]">
               Three steps to your paper
             </h2>
 
@@ -193,10 +193,10 @@ export default function LandingPage() {
                     {step.number}
                   </span>
                   <div>
-                    <h3 className="text-base font-semibold text-black">
+                    <h3 className="text-base font-semibold text-ink">
                       {step.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-black-secondary">
+                    <p className="mt-1 text-sm leading-6 text-ink-secondary">
                       {step.text}
                     </p>
                   </div>
@@ -206,10 +206,10 @@ export default function LandingPage() {
           </div>
 
           <div className="rounded-xl border border-hairline bg-surface p-6 shadow-soft">
-            <h3 className="text-lg font-semibold tracking-[-0.015rem] text-black">
+            <h3 className="text-lg font-semibold tracking-[-0.015rem] text-ink">
               Every course category, in one place
             </h3>
-            <p className="mt-2 text-sm leading-6 text-black-secondary">
+            <p className="mt-2 text-sm leading-6 text-ink-secondary">
               Papers are tagged with their subject category so you can filter
               down to exactly what your programme includes.
             </p>
@@ -218,7 +218,7 @@ export default function LandingPage() {
               {subjects.map((subject) => (
                 <li
                   key={subject.label}
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft px-3 py-1 text-xs font-medium text-black-secondary"
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft px-3 py-1 text-xs font-medium text-ink-secondary"
                 >
                   <span
                     aria-hidden="true"
@@ -246,10 +246,10 @@ export default function LandingPage() {
       <section className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
         <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-hairline bg-surface p-8 shadow-soft sm:flex-row sm:items-center sm:p-10">
           <div className="max-w-xl">
-            <h2 className="text-2xl font-bold tracking-[-0.03rem] text-black sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">
               Ready for your next exam?
             </h2>
-            <p className="mt-2 text-sm leading-6 text-black-secondary sm:text-base">
+            <p className="mt-2 text-sm leading-6 text-ink-secondary sm:text-base">
               Head to the paper browser and pick your college to see what is
               available.
             </p>

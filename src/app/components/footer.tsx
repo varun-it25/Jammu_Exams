@@ -28,17 +28,17 @@ export default function SiteFooter() {
           <div className="max-w-sm">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-black"
+              className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-ink"
             >
               <span
                 aria-hidden="true"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-black text-xs font-bold text-canvas"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-ink text-xs font-bold text-canvas"
               >
                 JA
               </span>
               Jammu Archive
             </Link>
-            <p className="mt-3 text-sm leading-6 text-black-secondary">
+            <p className="mt-3 text-sm leading-6 text-ink-secondary">
               A student-friendly archive of previous year question papers for
               colleges across Jammu and Kashmir. Preview in your browser,
               download when you are ready to study.
@@ -47,7 +47,7 @@ export default function SiteFooter() {
 
           {linkGroups.map((group) => (
             <div key={group.heading}>
-              <p className="text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
+              <p className="text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
                 {group.heading}
               </p>
               <ul className="mt-3 space-y-2.5">
@@ -55,7 +55,7 @@ export default function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-black-secondary transition-colors hover:text-black"
+                      className="text-sm text-ink-secondary transition-colors hover:text-ink"
                     >
                       {link.label}
                     </Link>
@@ -66,7 +66,7 @@ export default function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-6 text-xs text-black-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-hairline pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {COPYRIGHT_YEAR} Jammu Archive.</p>
           <p>
             Papers belong to their respective universities and colleges, shared

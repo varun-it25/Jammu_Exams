@@ -329,7 +329,7 @@ function PapersContent() {
         <div className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
           <Link
             href="/pyq"
-            className="mb-5 inline-flex items-center gap-1.5 text-sm text-black-muted transition-colors hover:text-black"
+            className="mb-5 inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
           >
             <span aria-hidden="true">←</span>
             Back to Colleges
@@ -337,10 +337,10 @@ function PapersContent() {
 
           <div className="mb-6">
             <p className="ja-eyebrow">{params.collegeCode}</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-black sm:text-4xl sm:tracking-[-0.0625rem]">
+            <h1 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-ink sm:text-4xl sm:tracking-[-0.0625rem]">
               Question Papers
             </h1>
-            <p className="mt-2 text-sm text-black-secondary">
+            <p className="mt-2 text-sm text-ink-secondary">
               Showing {papers.length} of {totalItems} matching papers
             </p>
           </div>
@@ -365,7 +365,7 @@ function PapersContent() {
                     type="button"
                     onClick={handleClearSubject}
                     aria-label="Clear subject search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-black-faint hover:text-black cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-faint hover:text-ink cursor-pointer"
                   >
                     ×
                   </button>
@@ -484,7 +484,7 @@ function PapersContent() {
 
           {papers.length === 0 ? (
             <div className="space-y-3 rounded-xl border border-dashed border-hairline bg-surface/50 px-6 py-16 text-center">
-              <p className="text-sm text-black-secondary">
+              <p className="text-sm text-ink-secondary">
                 No question papers match your selected filters.
               </p>
               <button

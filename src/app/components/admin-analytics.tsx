@@ -163,10 +163,10 @@ function BreakdownCard({
     <section className="ja-card p-5">
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold tracking-[-0.015rem] text-black">
+          <h3 className="text-base font-semibold tracking-[-0.015rem] text-ink">
             {title}
           </h3>
-          <p className="mt-0.5 text-xs text-black-muted">{subtitle}</p>
+          <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
         </div>
         <span className="ja-badge shrink-0">
           <span
@@ -188,14 +188,14 @@ function BreakdownCard({
           return (
             <div key={entry.key} className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="truncate font-medium text-black-secondary">
+                <span className="truncate font-medium text-ink-secondary">
                   {entry.label}
                 </span>
-                <span className="shrink-0 tabular-nums text-black-muted">
-                  <strong className="font-semibold text-black">
+                <span className="shrink-0 tabular-nums text-ink-muted">
+                  <strong className="font-semibold text-ink">
                     {entry.value.toLocaleString()}
                   </strong>{" "}
-                  <span className="text-[11px] text-black-faint">({share}%)</span>
+                  <span className="text-[11px] text-ink-faint">({share}%)</span>
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline/60">
@@ -248,10 +248,10 @@ function EntityTableCard({
     <section className="ja-card flex flex-col p-5">
       <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h3 className="text-base font-semibold tracking-[-0.015rem] text-black">
+          <h3 className="text-base font-semibold tracking-[-0.015rem] text-ink">
             {title}
           </h3>
-          <p className="mt-0.5 text-xs text-black-muted">
+          <p className="mt-0.5 text-xs text-ink-muted">
             Sorted by {METRIC_META[activeMetric].label.toLowerCase()} (high to
             low)
           </p>
@@ -269,7 +269,7 @@ function EntityTableCard({
 
       <div className="max-h-96 overflow-y-auto overflow-x-auto rounded-lg border border-hairline">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="sticky top-0 border-b border-hairline bg-canvas-soft/95 text-[11px] font-semibold uppercase tracking-[0.125px] text-black-faint backdrop-blur">
+          <thead className="sticky top-0 border-b border-hairline bg-canvas-soft/95 text-[11px] font-semibold uppercase tracking-[0.125px] text-ink-faint backdrop-blur">
             <tr>
               <th className="px-3 py-2.5">{codeHeader}</th>
               <th className="px-3 py-2.5">{nameHeader}</th>
@@ -283,7 +283,7 @@ function EntityTableCard({
               <tr>
                 <td
                   colSpan={5}
-                  className="px-3 py-10 text-center text-sm text-black-muted"
+                  className="px-3 py-10 text-center text-sm text-ink-muted"
                 >
                   No matching records found.
                 </td>
@@ -294,13 +294,13 @@ function EntityTableCard({
                   key={`${row.code}-${row.name}`}
                   className="transition-colors hover:bg-canvas-soft/70"
                 >
-                  <td className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-black-muted">
+                  <td className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-ink-muted">
                     {row.code}
                   </td>
                   <td className="px-3 py-2.5">
-                    <div className="font-medium text-black">{row.name}</div>
+                    <div className="font-medium text-ink">{row.name}</div>
                     {row.nicName && (
-                      <div className="mt-0.5 text-[11px] text-black-faint">
+                      <div className="mt-0.5 text-[11px] text-ink-faint">
                         {row.nicName}
                       </div>
                     )}
@@ -308,8 +308,8 @@ function EntityTableCard({
                   <td
                     className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "papers"
-                        ? "font-semibold text-black"
-                        : "text-black-muted"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.papers.toLocaleString()}
@@ -317,8 +317,8 @@ function EntityTableCard({
                   <td
                     className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "downloads"
-                        ? "font-semibold text-black"
-                        : "text-black-muted"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.downloads.toLocaleString()}
@@ -326,8 +326,8 @@ function EntityTableCard({
                   <td
                     className={`px-3 py-2.5 text-right tabular-nums ${
                       activeMetric === "views"
-                        ? "font-semibold text-black"
-                        : "text-black-muted"
+                        ? "font-semibold text-ink"
+                        : "text-ink-muted"
                     }`}
                   >
                     {row.views.toLocaleString()}
@@ -510,10 +510,10 @@ export default function AdminAnalytics() {
             />
           </svg>
         </span>
-        <p className="text-base font-semibold text-black">
+        <p className="text-base font-semibold text-ink">
           Unable to load analytics
         </p>
-        <p className="max-w-md text-sm leading-6 text-black-muted">
+        <p className="max-w-md text-sm leading-6 text-ink-muted">
           {error || "Something went wrong while fetching analytics data."}
         </p>
         <button type="button" onClick={retryLoad} className="ja-btn-primary mt-2">
@@ -566,11 +566,11 @@ export default function AdminAnalytics() {
               className={`cursor-pointer rounded-xl border bg-surface p-5 text-left transition-all ${
                 isSelected
                   ? "border-primary/50 shadow-soft ring-2 ring-primary/15"
-                  : "border-hairline shadow-soft hover:border-black-faint/40 hover:shadow-elevated"
+                  : "border-hairline shadow-soft hover:border-ink-faint/40 hover:shadow-elevated"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.125px] text-black-muted">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.125px] text-ink-muted">
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 rounded-full ${meta.dot}`}
@@ -581,13 +581,13 @@ export default function AdminAnalytics() {
                   className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                     isSelected
                       ? "border-primary/20 bg-primary/10 text-primary"
-                      : "border-hairline bg-canvas-soft text-black-muted"
+                      : "border-hairline bg-canvas-soft text-ink-muted"
                   }`}
                 >
                   {isSelected ? "Active view" : meta.label}
                 </span>
               </div>
-              <div className="mt-2.5 text-3xl font-bold tracking-[-0.045rem] text-black tabular-nums">
+              <div className="mt-2.5 text-3xl font-bold tracking-[-0.045rem] text-ink tabular-nums">
                 {data.totals[key].toLocaleString()}
               </div>
             </button>

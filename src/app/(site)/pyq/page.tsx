@@ -94,10 +94,10 @@ export default function CollegesPage() {
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="ja-eyebrow">Question Papers</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-black sm:text-4xl sm:tracking-[-0.0625rem]">
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.045rem] text-ink sm:text-4xl sm:tracking-[-0.0625rem]">
                 Colleges
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-black-secondary">
+              <p className="mt-2 max-w-xl text-sm leading-6 text-ink-secondary">
                 Select an institution to browse previous year question papers.
               </p>
             </div>
@@ -114,9 +114,9 @@ export default function CollegesPage() {
 
           {filteredColleges.length === 0 ? (
             <div className="rounded-xl border border-dashed border-hairline bg-surface/50 px-6 py-16 text-center">
-              <p className="text-sm text-black-secondary">
+              <p className="text-sm text-ink-secondary">
                 No colleges found matching{" "}
-                <span className="font-medium text-black">&ldquo;{search}&rdquo;</span>
+                <span className="font-medium text-ink">&ldquo;{search}&rdquo;</span>
               </p>
               {search && (
                 <button
@@ -137,7 +137,7 @@ export default function CollegesPage() {
           )}
 
           {colleges.length > 0 && (
-            <p className="mt-10 text-center text-sm text-black-muted">
+            <p className="mt-10 text-center text-sm text-ink-muted">
               Looking for papers in a different college?{" "}
               <Link
                 href="/about"

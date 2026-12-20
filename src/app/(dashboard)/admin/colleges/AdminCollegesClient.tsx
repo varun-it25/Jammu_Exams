@@ -468,8 +468,8 @@ export default function AdminCollegesClient({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="ja-eyebrow">Administration</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-black sm:text-3xl">Colleges</h1>
-            <p className="mt-1 text-sm text-black-muted">
+            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03rem] text-ink sm:text-3xl">Colleges</h1>
+            <p className="mt-1 text-sm text-ink-muted">
               Manage affiliated colleges, university codes, logos, and campus
               locations.
             </p>
@@ -516,13 +516,13 @@ export default function AdminCollegesClient({
             placeholder="Search by name, code, uni code, university name, or location..."
             className="ja-input sm:max-w-md"
           />
-          <div className="text-sm text-black-muted">
+          <div className="text-sm text-ink-muted">
             Showing{" "}
-            <span className="font-semibold text-black-secondary">
+            <span className="font-semibold text-ink-secondary">
               {filteredColleges.length}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-black-secondary">
+            <span className="font-semibold text-ink-secondary">
               {colleges.length}
             </span>{" "}
             colleges
@@ -534,7 +534,7 @@ export default function AdminCollegesClient({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
+                <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
                   <th className="py-3.5 px-4">College</th>
                   <th className="py-3.5 px-4">Code</th>
                   <th className="py-3.5 px-4">University</th>
@@ -552,15 +552,15 @@ export default function AdminCollegesClient({
                           aria-hidden="true"
                           className="h-6 w-6 animate-spin rounded-full border-2 border-hairline border-t-primary"
                         />
-                        <p className="text-sm text-black-muted">Loading colleges…</p>
+                        <p className="text-sm text-ink-muted">Loading colleges…</p>
                       </div>
                     </td>
                   </tr>
                 ) : filteredColleges.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-14 text-center">
-                      <p className="text-sm font-semibold text-black">No colleges found</p>
-                      <p className="mt-1 text-sm text-black-muted">
+                      <p className="text-sm font-semibold text-ink">No colleges found</p>
+                      <p className="mt-1 text-sm text-ink-muted">
                         {search.trim()
                           ? `Nothing matches “${search.trim()}”. Try a different search.`
                           : "Add your first college to start organising papers."}
@@ -590,10 +590,10 @@ export default function AdminCollegesClient({
                               }}
                             />
                             <div>
-                              <div className="font-semibold text-black">
+                              <div className="font-semibold text-ink">
                                 {college.name}
                               </div>
-                              <div className="text-xs text-black-faint font-mono">
+                              <div className="text-xs text-ink-faint font-mono">
                                 {college._id}
                               </div>
                             </div>
@@ -609,7 +609,7 @@ export default function AdminCollegesClient({
                             <span>{college.uni_code}</span>
                           </div>
                           {matchedUni?.name && (
-                            <div className="text-xs text-black-muted mt-0.5">
+                            <div className="text-xs text-ink-muted mt-0.5">
                               {matchedUni.name}
                             </div>
                           )}
@@ -619,7 +619,7 @@ export default function AdminCollegesClient({
                             {college.nic_name}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-black-muted">
+                        <td className="py-3.5 px-4 text-ink-muted">
                           {college.location}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -853,12 +853,12 @@ export default function AdminCollegesClient({
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
           <div className="ja-modal max-w-md space-y-4">
-            <h2 className="text-lg font-semibold text-black">
+            <h2 className="text-lg font-semibold text-ink">
               Delete College?
             </h2>
-            <p className="text-sm text-black-muted">
+            <p className="text-sm text-ink-muted">
               Are you sure you want to remove{" "}
-              <span className="font-semibold text-black">
+              <span className="font-semibold text-ink">
                 {deleteTarget.name} ({deleteTarget.nic_name})
               </span>
               ? This action cannot be undone.

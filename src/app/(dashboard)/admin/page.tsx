@@ -23,9 +23,9 @@ export default async function AdminPage() {
       <header>
         <p className="ja-eyebrow">Administration</p>
         <h1 className="ja-page-title mt-1.5">Admin Dashboard</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-black-secondary">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-secondary">
           Analytics across papers, downloads, and views. Signed in as{" "}
-          <span className="font-medium text-black">{session.user.name}</span> (
+          <span className="font-medium text-ink">{session.user.name}</span> (
           {session.user.role}).
         </p>
       </header>

@@ -2,14 +2,14 @@
 
 :root {
   --background: #f6f5f4;
-  --foreground: #1f1e1c;
+  --foreground: #000000;
 
   /* Jammu Archive / Notion-inspired warm paper palette */
   --canvas-soft: #f6f5f4;
   --canvas: #ffffff;
   --surface: #ffffff;
   --hairline: #e6e6e6;
-  --ink: #1f1e1c;
+  --ink: #000000;
   --ink-secondary: #31302e;
   --ink-muted: #615d59;
   --ink-faint: #a39e98;

@@ -147,7 +147,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
         <div>
           <p className="ja-eyebrow">Administration</p>
           <h1 className="ja-page-title mt-1.5">Users</h1>
-          <p className="mt-2 text-sm leading-6 text-black-secondary">
+          <p className="mt-2 text-sm leading-6 text-ink-secondary">
             View registered users, roles, verification status, and account dates.
           </p>
         </div>
@@ -181,7 +181,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
         {stats.map((stat) => (
           <div key={stat.label} className="ja-card p-5">
             <p className="ja-eyebrow">{stat.label}</p>
-            <p className="mt-2 text-2xl font-bold tracking-[-0.03rem] text-black tabular-nums">
+            <p className="mt-2 text-2xl font-bold tracking-[-0.03rem] text-ink tabular-nums">
               {initialLoad ? (
                 <span className="ja-skeleton inline-block h-7 w-12 align-middle" />
               ) : (
@@ -233,13 +233,13 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
           </select>
         </div>
 
-        <div className="shrink-0 text-sm text-black-muted">
+        <div className="shrink-0 text-sm text-ink-muted">
           Showing{" "}
-          <span className="font-semibold text-black-secondary">
+          <span className="font-semibold text-ink-secondary">
             {initialLoad ? "—" : filteredUsers.length}
           </span>{" "}
           of{" "}
-          <span className="font-semibold text-black-secondary">
+          <span className="font-semibold text-ink-secondary">
             {initialLoad ? "—" : users.length}
           </span>{" "}
           users
@@ -251,7 +251,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-black-faint">
+              <tr className="border-b border-hairline bg-canvas-soft/80 text-xs font-semibold uppercase tracking-[0.125px] text-ink-faint">
                 <th className="px-5 py-3.5">User</th>
                 <th className="px-5 py-3.5">Email</th>
                 <th className="px-5 py-3.5">Role</th>
@@ -289,10 +289,10 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
               ) : users.length === 0 && fetchError ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-14 text-center">
-                    <p className="text-sm font-semibold text-black">
+                    <p className="text-sm font-semibold text-ink">
                       Couldn&apos;t load users
                     </p>
-                    <p className="mt-1 text-sm text-black-muted">
+                    <p className="mt-1 text-sm text-ink-muted">
                       Check your connection or permissions and try again.
                     </p>
                     <button
@@ -308,10 +308,10 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
               ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-14 text-center">
-                    <p className="text-sm font-semibold text-black">
+                    <p className="text-sm font-semibold text-ink">
                       {users.length === 0 ? "No users yet" : "No matching users"}
                     </p>
-                    <p className="mt-1 text-sm text-black-muted">
+                    <p className="mt-1 text-sm text-ink-muted">
                       {users.length === 0
                         ? "Registered accounts will appear here once people sign up."
                         : "Try adjusting your search or role filter."}
@@ -332,7 +332,7 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-[11px] font-semibold text-black-secondary">
+                          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-hairline bg-canvas-soft text-[11px] font-semibold text-ink-secondary">
                             <span aria-hidden="true">{getInitials(user)}</span>
                             {avatarSrc && (
                               <img
@@ -348,18 +348,18 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
                             )}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate font-medium text-black">
+                            <p className="truncate font-medium text-ink">
                               {user.name || "—"}
                             </p>
                             {user._id && (
-                              <p className="truncate font-mono text-[11px] text-black-faint">
+                              <p className="truncate font-mono text-[11px] text-ink-faint">
                                 {String(user._id)}
                               </p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-black-secondary">
+                      <td className="px-5 py-4 text-ink-secondary">
                         {user.email || "—"}
                       </td>
                       <td className="px-5 py-4">
@@ -367,13 +367,13 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
                             isAdmin
                               ? "border-primary/20 bg-primary/10 text-primary"
-                              : "border-hairline bg-canvas-soft text-black-secondary"
+                              : "border-hairline bg-canvas-soft text-ink-secondary"
                           }`}
                         >
                           <span
                             aria-hidden="true"
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isAdmin ? "bg-primary" : "bg-black-faint"
+                              isAdmin ? "bg-primary" : "bg-ink-faint"
                             }`}
                           />
                           {role}
@@ -384,13 +384,13 @@ export default function AdminUsersClient({ apiBaseUrl }: AdminUsersClientProps) 
                           <span
                             aria-hidden="true"
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isVerified ? "bg-sticker-green" : "bg-black-faint"
+                              isVerified ? "bg-sticker-green" : "bg-ink-faint"
                             }`}
                           />
                           {isVerified ? "Verified" : "Unverified"}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-5 py-4 text-black-muted">
+                      <td className="whitespace-nowrap px-5 py-4 text-ink-muted">
                         {formatDate(user.createdAt)}
                       </td>
                     </tr>

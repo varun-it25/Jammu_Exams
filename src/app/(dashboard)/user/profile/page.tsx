@@ -33,7 +33,7 @@ export default async function UserProfilePage() {
       <div>
         <Link
           href="/user"
-          className="inline-flex items-center gap-1.5 text-sm text-black-muted transition-colors hover:text-black"
+          className="inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
         >
           <span aria-hidden="true">←</span>
           Back to dashboard
@@ -41,7 +41,7 @@ export default async function UserProfilePage() {
 
         <p className="ja-eyebrow mt-6">Account</p>
         <h1 className="ja-page-title mt-1.5">Profile</h1>
-        <p className="mt-2 text-sm leading-6 text-black-secondary">
+        <p className="mt-2 text-sm leading-6 text-ink-secondary">
           Your account details and access level in Jammu Archive.
         </p>
       </div>
@@ -58,15 +58,15 @@ export default async function UserProfilePage() {
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black text-xl font-semibold text-canvas"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-xl font-semibold text-canvas"
             >
               {initial}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-lg font-semibold tracking-[-0.015rem] text-black">
+              <p className="truncate text-lg font-semibold tracking-[-0.015rem] text-ink">
                 {user.name || "Unnamed user"}
               </p>
-              <p className="truncate text-sm text-black-muted">{user.email}</p>
+              <p className="truncate text-sm text-ink-muted">{user.email}</p>
             </div>
           </div>
 
@@ -82,25 +82,25 @@ export default async function UserProfilePage() {
         <dl className="grid grid-cols-1 gap-x-8 gap-y-6 pt-6 text-sm sm:grid-cols-2">
           <div>
             <dt className="ja-eyebrow">Full name</dt>
-            <dd className="mt-1.5 font-medium text-black">
+            <dd className="mt-1.5 font-medium text-ink">
               {user.name || "—"}
             </dd>
           </div>
           <div>
             <dt className="ja-eyebrow">Email address</dt>
-            <dd className="mt-1.5 break-all font-medium text-black">
+            <dd className="mt-1.5 break-all font-medium text-ink">
               {user.email || "—"}
             </dd>
           </div>
           <div>
             <dt className="ja-eyebrow">Access level</dt>
-            <dd className="mt-1.5 font-medium capitalize text-black">
+            <dd className="mt-1.5 font-medium capitalize text-ink">
               {user.role ?? "user"}
             </dd>
           </div>
           <div>
             <dt className="ja-eyebrow">Member since</dt>
-            <dd className="mt-1.5 font-medium text-black">{joined}</dd>
+            <dd className="mt-1.5 font-medium text-ink">{joined}</dd>
           </div>
         </dl>
       </section>
